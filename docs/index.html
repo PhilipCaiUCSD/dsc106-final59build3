@@ -11,8 +11,9 @@
     <p class="kicker">DSC 106 Final Project · Team 59</p>
     <h1>120 Years of the Olympics</h1>
     <p class="lede">In 1896, 176 athletes from 12 countries went to Athens, and none of them were women.
-      By Rio 2016 there were 11,179 athletes from 207 countries, and 45% of them were women.
+      By Rio 2016 there were 11,179 athletes from 207 countries.
       The Games opened up to the whole world. Did the medals follow?</p>
+    <p class="lede-sub">Before each chart you'll make a guess, then see the real answer. Your guesses are scored at the end.</p>
     <nav class="toc" aria-label="Sections">
       <a href="#growth"><b>1</b> The world showed up</a>
       <a href="#spread"><b>2</b> The medals did not</a>
@@ -25,6 +26,17 @@
     <section class="viz" id="growth">
       <p class="part">Part 1 · And the world showed up</p>
       <h2>Who goes to the Games</h2>
+      <div class="guess" id="drawit">
+        <p class="q"><span class="qnum">Guess 1 of 3</span>
+          By 1936, women were still only 8% of Summer Olympians. <b>Draw how you think that share changed up to Rio 2016.</b></p>
+        <div class="chart" id="drawit-chart"></div>
+        <div class="guess-actions">
+          <button id="drawit-reveal" class="primary" disabled>Show me the real line</button>
+          <button id="drawit-skip" class="link">Skip</button>
+          <span id="drawit-status" class="note"></span>
+        </div>
+        <p class="result" id="drawit-result" hidden></p>
+      </div>
       <p class="story">The early Olympics were a small meet for Europe and the United States. Almost every Games since
         has brought more countries and more women, and the dips are not random: they are wars, the cost of travel,
         and boycotts. Switch the measure to see each one.</p>
@@ -45,7 +57,23 @@
 
     <section class="viz" id="spread">
       <p class="part">Part 2 · But the medals did not follow</p>
-      <h2>Most countries go home with nothing</h2>
+      <h2>Who goes home with a medal?</h2>
+      <div class="guess" id="unitguess">
+        <p class="q"><span class="qnum">Guess 2 of 3</span>
+          207 countries sent athletes to Rio 2016, and 973 medals were handed out. <b>How many of those countries won at least one?</b></p>
+        <div class="slider-row">
+          <input type="range" id="unit-slider" min="0" max="207" value="104" aria-label="Countries that won a medal">
+          <output id="unit-out"></output>
+        </div>
+        <div class="chart" id="unit-chart"></div>
+        <div class="guess-actions">
+          <button id="unit-reveal" class="primary">Lock in my guess</button>
+          <button id="unit-skip" class="link">Skip</button>
+        </div>
+        <p class="result" id="unit-result" hidden></p>
+      </div>
+      <p class="gate-msg" id="gate-msg">Make your guess to unlock the chart below.</p>
+      <div class="gate locked" id="spread-gate">
       <p class="story">In Rio, 207 countries competed and only 86 of them won a single medal. The ten biggest winners
         still took more than half of all medals. That share has fallen since the 1980s, but the field grew far faster
         than the list of winners.</p>
@@ -61,10 +89,26 @@
         </div>
       </div>
       <div class="chart" id="spread-chart"></div>
+      </div>
     </section>
 
     <section class="viz" id="medals">
       <h2>Who wins the medals</h2>
+      <div class="guess" id="boycott">
+        <p class="q"><span class="qnum">Guess 3 of 3</span>
+          The Soviet Union won 125 medals at Montreal 1976. In 1980 the United States led a boycott of the Moscow Games.
+          <b>How many medals do you think the Soviets won with the Americans gone?</b></p>
+        <div class="slider-row">
+          <input type="range" id="boycott-slider" min="50" max="300" value="125" aria-label="Soviet medals in 1980">
+          <output id="boycott-out"></output>
+        </div>
+        <div class="chart" id="boycott-chart"></div>
+        <div class="guess-actions">
+          <button id="boycott-reveal" class="primary">Lock in my guess</button>
+          <button id="boycott-skip" class="link">Skip</button>
+        </div>
+        <p class="result" id="boycott-result" hidden></p>
+      </div>
       <p class="story">Raw medal counts are unfair across a century: Rio handed out more than twice as many medals as
         Antwerp did in 1920. <b>Share of all medals</b> compares countries on equal terms, and <b>Change since…</b>
         measures every country against the same Games. Start with a story, or build your own.</p>
@@ -123,6 +167,24 @@
         <select id="sport-select" aria-label="Sport"></select>
         <div class="seg"><label><input type="checkbox" id="medal-only"> Medalists only</label></div>
       </div>
+      <div class="guess" id="fit">
+        <p class="q"><span class="qnum">Your turn</span>
+          <b>Which Olympic sport is built for you?</b> Enter your height and weight to see which sport's average athlete
+          is closest to you. Nothing you type leaves your browser.</p>
+        <form id="fit-form" class="fit-form">
+          <div class="seg" role="group" aria-label="Units">
+            <button type="button" data-unit="metric">cm / kg</button>
+            <button type="button" data-unit="imperial">ft / lb</button>
+          </div>
+          <span class="metric"><input id="fit-cm" type="number" min="120" max="240" placeholder="175" aria-label="Height in cm"> cm</span>
+          <span class="metric"><input id="fit-kg" type="number" min="30" max="220" placeholder="70" aria-label="Weight in kg"> kg</span>
+          <span class="imperial" hidden><input id="fit-ft" type="number" min="4" max="7" placeholder="5" aria-label="Height, feet"> ft
+            <input id="fit-in" type="number" min="0" max="11" placeholder="9" aria-label="Height, inches"> in</span>
+          <span class="imperial" hidden><input id="fit-lb" type="number" min="66" max="485" placeholder="155" aria-label="Weight in pounds"> lb</span>
+          <button type="submit" class="primary">Find my sport</button>
+        </form>
+        <p class="result" id="fit-result" hidden></p>
+      </div>
       <p class="note">Circles mark each sport's average. Hover one for its numbers, click it to pick that sport.</p>
       <div class="body-wrap">
         <div class="chart" id="body-chart"></div>
@@ -137,6 +199,19 @@
     <section class="viz" id="takeaways">
       <p class="part">Takeaways</p>
       <h2>What 120 years of results say</h2>
+      <p class="big-takeaway">The Games opened up to the world. The podium didn't.</p>
+      <p class="story">You saw it chart by chart: the line of countries and women arriving kept climbing, while the gold
+        squares stayed a minority and a handful of countries kept most of the medals. The only way left to win was to
+        specialize.</p>
+      <div class="scorecard" id="scorecard">
+        <h3>Your guesses vs. the data</h3>
+        <table>
+          <thead><tr><th></th><th>You said</th><th>Reality</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="note" id="score-hint">Scroll back up and make the guesses you skipped to complete your scorecard.</p>
+        <p id="score-fit"></p>
+      </div>
       <ol class="takeaways">
         <li><b>The Games opened up.</b> They went from 12 countries and no women in 1896 to 207 countries and 45% women in 2016.</li>
         <li><b>The medals opened up much less.</b> In Rio, 121 of 207 countries went home with nothing, and the top ten
@@ -186,6 +261,7 @@
   <div id="tooltip" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="guess.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

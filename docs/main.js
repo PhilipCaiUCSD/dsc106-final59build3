@@ -106,10 +106,14 @@ function annotate(f, notes, delay = 350) {
 
 Promise.all([d3.json("data/games.json"), d3.json("data/medals.json"), d3.json("data/bodies.json")])
   .then(([games, medals, bodies]) => {
+    drawItChart(games);
     growthChart(games);
+    medalGuess(games);
     spreadChart(games);
     medalChart(medals, games);
+    boycottQuiz(medals);
     bodyChart(bodies);
+    renderScore();
   }).catch(err => {
     console.error(err);
     d3.selectAll(".chart").append("p").attr("class", "note").text("The data failed to load. Try reloading the page.");
@@ -624,7 +628,64 @@ function bodyChart(bodies) {
         .text(d => label.has(d.s) ? sports[d.s].name : ""));
 
     trend(sel);
+    placeYou();
   }
+
+  // "Where would you fit?": the reader's own height and weight, matched to the nearest sport average.
+  // Distance is measured in standard deviations of each axis, so 1 cm and 1 kg are not treated as equal.
+  const youG = svg.append("g").attr("class", "you").attr("opacity", 0);
+  youG.append("path").attr("d", d3.symbol(d3.symbolStar, 220)());
+  youG.append("text").attr("y", -13).attr("text-anchor", "middle").text("You");
+  const spread = [0, 1].map(sex => {
+    const cells = bodies.cells.filter(c => c[1] === sex);
+    const sd = i => { const n = d3.sum(cells, c => c[5]), m = d3.sum(cells, c => c[i] * c[5]) / n;
+      return Math.sqrt(d3.sum(cells, c => c[5] * (c[i] - m) ** 2) / n); };
+    return { h: sd(3), w: sd(4) };
+  });
+  let you = null;
+  function matchYou(cs) {
+    const sd = spread[state.sex];
+    const dist = c => ((c.h - you.h) / sd.h) ** 2 + ((c.w - you.w) / sd.w) ** 2;
+    return { near: d3.least(cs, dist), far: d3.greatest(cs, dist) };
+  }
+  function placeYou() {
+    if (!you) return;
+    const cx = Math.max(x.domain()[0], Math.min(x.domain()[1], you.h));
+    const cy = Math.max(y.domain()[0], Math.min(y.domain()[1], you.w));
+    youG.attr("opacity", 1).attr("transform", `translate(${x(cx)},${y(cy)})`).raise();
+  }
+  const unitMark = segButtons("#fit [data-unit]", "unit", u => {
+    d3.selectAll("#fit .metric").attr("hidden", u === "metric" ? null : true);
+    d3.selectAll("#fit .imperial").attr("hidden", u === "imperial" ? null : true);
+    unitMark(u);
+    fitUnit = u;
+  });
+  let fitUnit = "metric";
+  unitMark("metric");
+  function findMatch() {
+    const num = id => parseFloat(d3.select(id).property("value"));
+    const h = fitUnit === "metric" ? num("#fit-cm") : (num("#fit-ft") * 12 + (num("#fit-in") || 0)) * 2.54;
+    const w = fitUnit === "metric" ? num("#fit-kg") : num("#fit-lb") * 0.4536;
+    const out = d3.select("#fit-result").attr("hidden", null);
+    if (!(h >= 120 && h <= 240 && w >= 30 && w <= 220)) {
+      out.html("Enter a height between 120 and 240 cm (4 to 7.9 ft) and a weight between 30 and 220 kg (66 to 485 lb).");
+      return;
+    }
+    you = { h, w };
+    const { near, far } = matchYou(centroids());
+    state.sport = near.s;
+    update();
+    const who = state.sex ? "man" : "woman";
+    out.html(`You're built most like the average Olympic <b>${sports[near.s].name}</b> ${who}
+      (${near.h.toFixed(0)} cm, ${near.w.toFixed(0)} kg), now highlighted in the chart. The furthest from you:
+      <b>${sports[far.s].name}</b> (${far.h.toFixed(0)} cm, ${far.w.toFixed(0)} kg).
+      <span class="dim">Comparing with Olympic ${SEX[state.sex]}. Switch Women/Men above to compare with the other group.</span>`);
+    GUESSES.body = { sport: sports[near.s].name, sexLabel: SEX[state.sex] };
+    renderScore();
+  }
+  d3.select("#fit-form").on("submit", event => { event.preventDefault(); findMatch(); });
+  // Re-match when the reader switches between women and men.
+  d3.selectAll("#bodies [data-sex]").on("click.fit", () => { if (you) findMatch(); });
 
   // Side panel: the selected sport's average height at each Games, against all sports.
   const TW = 340, TH = 250, TM = { t: 14, r: 70, b: 28, l: 40 };

@@ -20,3 +20,15 @@ python3 prep/prepare_data.py
 ```
 
 Run locally: `cd docs && python3 -m http.server 8000`, then open http://localhost:8000
+
+## `guess-reveal` build
+
+An alternate version of the page (branch `guess-reveal`) that asks the reader to commit to a guess before each
+reveal, modelled on past award-winning DSC 106 projects:
+
+1. **Draw it:** sketch how the share of women Olympians changed from 1948 to 2016, then see the real line and the gap.
+2. **Unit chart:** guess how many of Rio's 207 countries won a medal; the spread chart stays blurred until you answer.
+3. **Boycott:** guess the Soviet medal count at Moscow 1980, which then loads the Cold War story in the medal chart.
+4. **Where would you fit?:** enter your height and weight to find the sport whose average athlete is closest to you.
+
+A scorecard in the Takeaways compares every guess with the data. The guess logic is in `docs/guess.js`.

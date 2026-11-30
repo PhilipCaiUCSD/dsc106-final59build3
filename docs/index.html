@@ -23,32 +23,46 @@
   </nav>
 
   <header class="hero" id="top">
-    <canvas id="hero-canvas" aria-hidden="true"></canvas>
-    <div class="hero-shade" aria-hidden="true"></div>
     <div class="hero-inner">
-    <p class="kicker">DSC 106 Final Project · Team 59</p>
-    <h1>120 Years of the Olympics</h1>
-    <p class="byline">By Philip Cai, Vidit Batta, and Rayaan Ahmed</p>
-    <p class="lede">In 1896, 176 athletes from 12 countries went to Athens, and none of them were women.
-      By Rio 2016 there were 11,179 athletes from 207 countries.
-      The Games opened up to the whole world. Did the medals follow?</p>
-    <p class="lede-sub">Before each chart you'll make a guess, then see the real answer. Your guesses are scored at the end.</p>
-    <nav class="toc" aria-label="Sections">
-      <a href="#growth"><b>1</b> The world showed up</a>
-      <a href="#spread"><b>2</b> The medals did not</a>
-      <a href="#bodies"><b>3</b> So athletes specialized</a>
-      <a href="#takeaways"><b>4</b> Takeaways</a>
-    </nav>
-    <div class="hero-stats" aria-label="Summer Games, 1896 to 2016">
-      <div><span class="num" id="hs-year">1896</span><span class="lab" id="hs-city">Athens</span></div>
-      <div><span class="num" id="hs-ath">176</span><span class="lab">athletes</span></div>
-      <div><span class="num" id="hs-cty">12</span><span class="lab">countries</span></div>
-      <div><span class="num" id="hs-wom">0%</span><span class="lab">women</span></div>
+      <div class="hero-text">
+        <p class="kicker">DSC 106 Final Project · Team 59</p>
+        <h1>120 Years of the Olympics</h1>
+        <p class="byline">By Philip Cai, Vidit Batta, and Rayaan Ahmed</p>
+        <p class="lede">In 1896, 176 athletes from 12 countries went to Athens, and none of them were women.
+          By Rio 2016 there were 11,179 athletes from 207 countries.
+          The Games opened up to the whole world. <b>Did the medals follow?</b></p>
+        <p class="lede-sub">Before each chart you'll make a guess, then see the real answer. Your guesses are scored at the end.</p>
+        <nav class="toc" aria-label="Sections">
+          <a href="#growth"><b>1</b> The world showed up</a>
+          <a href="#spread"><b>2</b> Who wins</a>
+          <a href="#bodies"><b>3</b> Built to win</a>
+          <a href="#takeaways"><b>4</b> Takeaways</a>
+        </nav>
+      </div>
+
+      <!-- Then/now comparison. Drop img/athens1896.jpg and img/rio2016.jpg into docs/img to show photos;
+           until then (or if a photo fails to load) each side shows its athletes to scale, one dot each. -->
+      <div class="compare" id="compare" style="--pos: 50%">
+        <figure class="pane then">
+          <canvas aria-hidden="true"></canvas>
+          <img src="img/athens1896.jpg" alt="The 1896 Olympic Games in Athens" onerror="this.parentNode.classList.add('noimg'); this.remove()">
+          <figcaption><span class="yr">1896</span><span class="place">Athens</span>
+            <span class="fact"><b>176</b> athletes · <b>12</b> countries</span></figcaption>
+        </figure>
+        <figure class="pane now">
+          <canvas aria-hidden="true"></canvas>
+          <img src="img/rio2016.jpg" alt="The 2016 Olympic Games in Rio de Janeiro" onerror="this.parentNode.classList.add('noimg'); this.remove()">
+          <figcaption><span class="yr">2016</span><span class="place">Rio de Janeiro</span>
+            <span class="fact"><b>11,179</b> athletes · <b>207</b> countries</span></figcaption>
+        </figure>
+        <div class="divider" tabindex="0" role="slider" aria-label="Compare 1896 and 2016" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <span class="knob" aria-hidden="true">&#x2039; &#x203A;</span>
+        </div>
+        <p class="compare-hint" id="compare-hint">Drag to compare · <span class="dot-note">one dot = one athlete</span></p>
+        <p class="credit" id="photo-credit"></p>
+      </div>
     </div>
-    <p class="hero-legend"><i class="lg-w"></i> women <i class="lg-m"></i> men · each dot is about 12 athletes
-      <button type="button" id="hero-replay" class="hero-replay" hidden>Replay</button></p>
     <a class="scroll-cue" href="#growth" aria-label="Start reading"><span>Start</span><i></i></a>
-    </div>
   </header>
 
   <main>

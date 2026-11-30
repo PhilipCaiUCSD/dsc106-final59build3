@@ -3,112 +3,91 @@
 // for readers who ask their system for reduced motion.
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function decorInit(games) {
-  heroAnimation(games);
+function decorInit() {
+  heroCompare();
   topbar();
   scrollReveal();
   chartDrawOn();
 }
 
-// ---------------- Hero: the Games filling up, one dot per ~12 athletes ----------------
-function heroAnimation(games) {
-  const canvas = document.getElementById("hero-canvas");
-  const hero = canvas.parentElement;
-  const ctx = canvas.getContext("2d");
-  const summer = games.filter(g => g.Season === "Summer");
-  const PER = 12, STEP_MS = 280;
-  const WOMEN = [255, 140, 105], MEN = [125, 192, 255];
-  const fmt = d3.format(",");
-  const el = id => document.getElementById(id);
-  let w = 0, h = 0, dots = [], step = -1, timer = null, running = false;
+// ---------------- Hero: drag to compare Athens 1896 with Rio 2016 ----------------
+// Each side shows a photo if docs/img has one; otherwise its athletes drawn to scale, one dot each.
+// Only numbers already stated in the intro appear here, so nothing gives away a later guess.
+const HERO_ATHLETES = { then: 176, now: 11179 };
+const PHOTO_CREDITS = {
+  // Fill in when photos are added, e.g. then: "Athens 1896: Author, Public domain, via Wikimedia Commons",
+  then: "", now: "",
+};
 
-  function size() {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    w = hero.clientWidth; h = hero.clientHeight;
-    canvas.width = w * dpr; canvas.height = h * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+function heroCompare() {
+  const box = document.getElementById("compare");
+  const divider = box.querySelector(".divider");
+  let pos = 50;
+
+  function set(p) {
+    pos = Math.max(0, Math.min(100, p));
+    box.style.setProperty("--pos", `${pos}%`);
+    divider.setAttribute("aria-valuenow", Math.round(pos));
   }
-  size();
-  window.addEventListener("resize", () => { size(); if (!running) frame(performance.now()); });
 
-  // Dots crowd toward the right so the title on the left stays readable.
-  const newDot = now => ({
-    fx: 1 - Math.random() ** 1.7, fy: 0.06 + Math.random() * 0.88,
-    r: 1.3 + Math.random() * 1.5, phase: Math.random() * Math.PI * 2,
-    born: now, sx: Math.random(), mix: 0, target: 0, dying: null,
+  // Dots to scale, scattered with a fixed seed so the picture is the same on every visit.
+  function drawDots() {
+    box.querySelectorAll(".pane").forEach(fig => {
+      const key = fig.classList.contains("then") ? "then" : "now";
+      const canvas = fig.querySelector("canvas");
+      const w = fig.clientWidth, h = fig.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      let seed = key === "then" ? 11 : 29;
+      const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      const n = HERO_ATHLETES[key], r = key === "then" ? 2.6 : 1.25;
+      ctx.fillStyle = key === "then" ? "rgba(232,205,160,.85)" : "rgba(170,210,255,.8)";
+      for (let i = 0; i < n; i++) {
+        ctx.beginPath(); ctx.arc(8 + rand() * (w - 16), 8 + rand() * (h - 70), r, 0, Math.PI * 2); ctx.fill();
+      }
+    });
+    const anyDots = box.querySelector(".noimg");
+    box.querySelector(".dot-note").hidden = !anyDots;
+  }
+  // Images that fail to load mark their side .noimg (inline onerror); redraw once everything settles.
+  window.addEventListener("load", drawDots);
+  window.addEventListener("resize", drawDots);
+  drawDots();
+
+  const credit = [PHOTO_CREDITS.then, PHOTO_CREDITS.now].filter(Boolean).join(" · ");
+  document.getElementById("photo-credit").textContent = credit;
+
+  const fromEvent = e => {
+    const r = box.getBoundingClientRect();
+    set((e.clientX - r.left) / r.width * 100);
+  };
+  let dragging = false;
+  box.addEventListener("pointerdown", e => {
+    dragging = true; box.setPointerCapture(e.pointerId); fromEvent(e);
+    document.getElementById("compare-hint").classList.add("used");
+  });
+  box.addEventListener("pointermove", e => { if (dragging) fromEvent(e); });
+  box.addEventListener("pointerup", () => { dragging = false; });
+  box.addEventListener("pointercancel", () => { dragging = false; });
+  divider.addEventListener("keydown", e => {
+    const step = e.shiftKey ? 10 : 3;
+    if (e.key === "ArrowLeft") { set(pos - step); e.preventDefault(); }
+    if (e.key === "ArrowRight") { set(pos + step); e.preventDefault(); }
   });
 
-  function setGames(i, now) {
-    const g = summer[i];
-    const n = Math.round(g.athletes / PER);
-    const live = dots.filter(d => d.dying == null);
-    if (live.length < n) for (let k = live.length; k < n; k++) dots.push(newDot(REDUCED ? now - 5000 : now));
-    else live.slice(n).forEach(d => { d.dying = now; });
-    const alive = dots.filter(d => d.dying == null);
-    const women = Math.round(alive.length * g.womenShare);
-    // Keep existing colours where possible: flip only as many dots as the share requires.
-    let have = alive.filter(d => d.target === 1).length;
-    for (const d of alive) {
-      if (have < women && d.target === 0) { d.target = 1; have++; }
-      else if (have > women && d.target === 1) { d.target = 0; have--; }
-    }
-    el("hs-year").textContent = g.Year;
-    el("hs-city").textContent = typeof cityOf === "function" ? cityOf(g) : g.city;
-    el("hs-ath").textContent = fmt(g.athletes);
-    el("hs-cty").textContent = g.countries;
-    el("hs-wom").textContent = fmtPctHero(g.womenShare);
-    document.querySelectorAll(".hero-stats .num").forEach(n => {
-      n.classList.remove("tick"); void n.offsetWidth; n.classList.add("tick");
-    });
+  // A short sweep on load hints that the divider moves.
+  if (!REDUCED) {
+    const t0 = performance.now(), path = [50, 70, 32, 50];
+    (function sweep(now) {
+      if (dragging) return;
+      const t = Math.min(1, (now - t0 - 700) / 2200);
+      if (t < 0) return requestAnimationFrame(sweep);
+      const seg = Math.min(2, Math.floor(t * 3)), u = t * 3 - seg, e = 0.5 - Math.cos(Math.PI * u) / 2;
+      set(path[seg] + (path[seg + 1] - path[seg]) * e);
+      if (t < 1) requestAnimationFrame(sweep);
+    })(t0);
   }
-  const fmtPctHero = v => `${Math.round(v * 100)}%`;
-  const ease = t => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3;
-
-  function frame(now) {
-    ctx.clearRect(0, 0, w, h);
-    dots = dots.filter(d => d.dying == null || now - d.dying < 700);
-    for (const d of dots) {
-      d.mix += (d.target - d.mix) * 0.06;
-      const t = ease((now - d.born) / 1300);
-      const hx = d.fx * w + Math.sin(now / 2400 + d.phase) * 7;
-      const hy = d.fy * h + Math.cos(now / 3100 + d.phase) * 5;
-      // New athletes stream in from the bottom of the hero.
-      const x = d.sx * w + (hx - d.sx * w) * t, y = h + 12 + (hy - h - 12) * t;
-      const fade = d.dying == null ? 1 : 1 - (now - d.dying) / 700;
-      const c = MEN.map((m, k) => Math.round(m + (WOMEN[k] - m) * d.mix));
-      ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${0.78 * fade * (0.35 + 0.65 * t)})`;
-      ctx.beginPath(); ctx.arc(x, y, d.r, 0, Math.PI * 2); ctx.fill();
-    }
-    if (running) requestAnimationFrame(frame);
-  }
-
-  function play() {
-    clearInterval(timer);
-    dots = []; step = -1;
-    el("hero-replay").hidden = true;
-    if (REDUCED) {
-      setGames(summer.length - 1, performance.now());
-      dots.forEach(d => { d.mix = d.target; });
-      frame(performance.now());
-      return;
-    }
-    const advance = () => {
-      step++;
-      setGames(step, performance.now());
-      if (step >= summer.length - 1) { clearInterval(timer); el("hero-replay").hidden = false; }
-    };
-    advance();
-    timer = setInterval(advance, STEP_MS);
-  }
-
-  // Only animate while the hero is on screen.
-  new IntersectionObserver(([e]) => {
-    if (REDUCED) return;
-    if (e.isIntersecting && !running) { running = true; requestAnimationFrame(frame); }
-    else if (!e.isIntersecting) running = false;
-  }).observe(hero);
-  el("hero-replay").addEventListener("click", play);
-  setTimeout(play, REDUCED ? 0 : 500);
 }
 
 // ---------------- Sticky chapter bar with reading progress ----------------

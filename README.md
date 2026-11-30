@@ -37,8 +37,9 @@ A scorecard in the Takeaways compares every guess with the data. The guess logic
 
 Built on the `guess-reveal` build, adding `docs/decor.js` and `docs/decor.css`:
 
-- Animated hero: one dot per ~12 athletes fills the screen Games by Games from 1896 to 2016 (women and men
-  coloured separately), with a scoreboard of year, athletes, countries and women's share.
+- Title banner with a drag-to-compare panel, Athens 1896 vs. Rio 2016. It shows photos from `docs/img/athens1896.jpg`
+  and `docs/img/rio2016.jpg` when present (credits go in `PHOTO_CREDITS` in `decor.js`); otherwise each side draws
+  its athletes to scale, one dot each. It uses only numbers already stated in the intro, so no guess is spoiled.
 - Sticky chapter bar with reading progress, chapter numerals, and full-width colour bands per chapter.
 - Content slides in on scroll; chart lines draw themselves the first time they are seen.
 - Guesses earn gold (within 15%) or silver (within 35%) medals with confetti; the scorecard tallies your medal haul.

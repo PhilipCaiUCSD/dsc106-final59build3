@@ -143,7 +143,6 @@ const GROWTH_NOTES = {
     { year: 1904, lines: ["St. Louis 1904", "few Europeans made the trip"], dx: 8, dy: -46 },
     { year: 1980, lines: ["Moscow 1980", "US-led boycott"], dx: -6, dy: 44, anchor: "end" },
     { year: 1984, lines: ["Los Angeles 1984", "Soviet-led boycott"], dx: -44, dy: -64, anchor: "end" },
-    { year: 2016, lines: ["Rio 2016", "11,179 athletes"], dx: -16, dy: 36, anchor: "end" },
   ],
   womenShare: [
     { year: 1900, lines: ["Paris 1900", "the first 23 women"], dx: 10, dy: -40 },
@@ -307,21 +306,21 @@ const MEDAL_PRESETS = {
       "in 1984. By 1988 East Germany, a country of about 17 million, finished 2nd, ahead of the US.",
   },
   hands: {
-    selected: ["SWE", "FIN", "CHN", "JPN"], mode: "share", season: "Summer", years: [1920, 2016],
+    selected: ["USA", "FRA", "CHN", "JPN"], mode: "share", season: "Summer", years: [1920, 2016],
     caption: "Shares fall for everyone as more countries join, but these didn't just thin out, they changed hands. " +
-      "In 1920 Sweden (14%) and Finland (8%) took more than a fifth of all medals between them; in Rio 2016 the two had about 1%. " +
+      "In 1920 the US (21%) and France (9%) took nearly a third of all medals between them; in Rio 2016 the two had about 17%. " +
       "China won nothing at its Games from 1932 to 1952, then took 7% in Rio, and Japan rose from under 1% in 1920 to 4%.",
   },
   home: {
-    selected: ["AUS", "JPN", "KOR", "ESP"], mode: "rank", season: "Summer", years: [1948, 2016],
-    highlight: [["AUS", 1956], ["JPN", 1964], ["KOR", 1988], ["ESP", 1992], ["AUS", 2000]],  // each host at home
+    selected: ["USA", "AUS", "JPN", "KOR", "ESP"], mode: "rank", season: "Summer", years: [1948, 2016],
+    highlight: [["AUS", 1956], ["JPN", 1964], ["KOR", 1988], ["ESP", 1992], ["USA", 1996], ["AUS", 2000]],  // each host at home
     events: [
       { year: 1956, label: "1956: Melbourne" }, { year: 1964, label: "1964: Tokyo" }, { year: 1988, label: "1988: Seoul" },
-      { year: 1992, label: "1992: Barcelona" }, { year: 2000, label: "2000: Sydney" },
+      { year: 1992, label: "1992: Barcelona" }, { year: 1996, label: "1996: Atlanta" }, { year: 2000, label: "2000: Sydney" },
     ],
     caption: "Hosts climb the medal table at home. Spain jumped from 25th to 10th at Barcelona 1992, South Korea from 11th to 6th " +
       "at Seoul 1988, Japan from 9th to 4th at Tokyo 1964, and Australia from 11th to 3rd at Melbourne 1956 and from 5th to 3rd " +
-      "at Sydney 2000. Every one of them slipped back at the next Games.",
+      "at Sydney 2000. The US, 2nd in 1992, topped the table at Atlanta 1996. Every host except the US slipped back at the next Games.",
   },
 };
 const RANK_CAP = 30;  // the rank view never goes below #30, so the top of the table stays readable
@@ -340,7 +339,10 @@ function medalChart(medals, games) {
   const awardedAt = d3.rollup(medals.rows, v => ({ Gold: d3.sum(v, r => r.Gold), Silver: d3.sum(v, r => r.Silver), Bronze: d3.sum(v, r => r.Bronze) }),
     r => `${r.Season}${r.Year}`);
   const awarded = year => picked(awardedAt.get(`${state.season}${year}`) ?? { Gold: 0, Silver: 0, Bronze: 0 });
-  const state = { season: "Summer", mode: "count", base: 1988, pinned: false, selected: ["USA", "URS", "CHN", "GBR"], preset: null,
+  // Free explore starts from these countries; the US is in both for the site's mostly American readers.
+  const DEFAULTS = { Summer: ["USA", "URS", "CHN", "GBR"], Winter: ["USA", "NOR", "SWE", "FIN"] };
+  const isDefault = s => state.selected.length === DEFAULTS[s].length && DEFAULTS[s].every(n => state.selected.includes(n));
+  const state = { season: "Summer", mode: "count", base: 1988, pinned: false, selected: [...DEFAULTS.Summer], preset: null,
     types: new Set(TYPES), years: null };
   const FULL = [1894, 2018];
   const inRange = y => !state.years || (y >= state.years[0] && y <= state.years[1]);
@@ -385,7 +387,14 @@ function medalChart(medals, games) {
     state.preset = null;
     update();
   });
-  const markSeason = segButtons("#medals [data-ms]", "ms", v => { state.season = v; state.preset = null; snapBase(); update(); });
+  const markSeason = segButtons("#medals [data-ms]", "ms", v => {
+    // Switching season swaps in that season's defaults, unless the reader picked their own countries.
+    if (state.preset || isDefault(state.season)) {
+      state.selected = [...DEFAULTS[v]];
+      colorOf.clear(); state.selected.forEach(pickColor);
+    }
+    state.season = v; state.preset = null; snapBase(); update();
+  });
   const markMode = segButtons("#medals [data-mm]", "mm", v => {
     state.mode = v;
     // Inside a story's years, measure change against the first Games in view.
@@ -393,7 +402,11 @@ function medalChart(medals, games) {
     update();
   });
   const markPreset = segButtons("#medals [data-preset]", "preset", key => {
-    if (key === "free") { state.preset = null; update(); return; }  // keep the countries, drop the story
+    if (key === "free") {  // back to the default starting view for this season
+      state.preset = null; state.selected = [...DEFAULTS[state.season]];
+      colorOf.clear(); state.selected.forEach(pickColor);
+      update(); return;
+    }
     const p = MEDAL_PRESETS[key];
     colorOf.clear();
     state.types = new Set(p.types ?? TYPES);

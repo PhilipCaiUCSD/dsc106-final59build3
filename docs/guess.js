@@ -286,8 +286,12 @@ function boycottQuiz(medals) {
       (n == null ? "" : `You guessed <b>${n}</b>. `) +
       `With the Americans gone, the Soviets won <b>${actual}</b>, ${pct(actual / before - 1)} on 1976. ` +
       `Four years later the Soviets stayed home from Los Angeles, and the US went from ${usBefore} medals in 1976 to <b>${usAfter}</b> (${pct(usAfter / usBefore - 1)}). ` +
-      "Neither country has won that many at a single Games since. The chart below now shows the whole Cold War race.");
-    document.querySelector('#medals [data-preset="coldwar"]')?.click();
+      "Neither country has won that many at a single Games since. " +
+      '<button type="button" class="link" id="boycott-story">Show me the Cold War race in the chart below</button>');
+    d3.select("#boycott-story").on("click", () => {
+      document.querySelector('#medals [data-preset="coldwar"]')?.click();
+      document.getElementById("medal-chart").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
     renderScore();
     afterReveal("#boycott", GUESSES.boycott);
   }

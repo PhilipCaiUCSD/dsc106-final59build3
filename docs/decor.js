@@ -4,11 +4,14 @@
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function decorInit() {
-  heroCompare();
   topbar();
   scrollReveal();
   chartDrawOn();
 }
+
+// The banner does not depend on the chart data, so start it as soon as the page is parsed
+// (this script loads at the end of <body>). A failure here must not take down the charts.
+try { heroCompare(); } catch (err) { console.error("compare banner:", err); }
 
 // ---------------- Hero: drag to compare the Athens 1896 and Rio 2016 stadiums ----------------
 // Only numbers already stated in the intro appear here, so nothing gives away a later guess.

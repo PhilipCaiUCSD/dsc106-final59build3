@@ -106,7 +106,8 @@ function annotate(f, notes, delay = 350) {
 
 Promise.all([d3.json("data/games.json"), d3.json("data/medals.json"), d3.json("data/bodies.json")])
   .then(([games, medals, bodies]) => {
-    if (typeof decorInit === "function") decorInit(games);
+    // Decoration is optional: never let it stop the charts from drawing.
+    try { if (typeof decorInit === "function") decorInit(games); } catch (err) { console.error("decor:", err); }
     drawItChart(games);
     growthChart(games);
     medalGuess(games);

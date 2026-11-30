@@ -186,3 +186,4 @@ button.primary:hover:not(:disabled) { transform: translateY(-1px); background: #
 html, body { overflow-x: clip; }
 .medal-types label { gap: 0; }
 .medal-types .medal { width: 14px; height: 14px; margin: 0 4px 0 2px; }
+.story-ring { fill: none; stroke-width: 2.2; pointer-events: none; }

@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261130d">
-  <link rel="stylesheet" href="decor.css?v=20261130d">
+  <link rel="stylesheet" href="style.css?v=20261130f">
+  <link rel="stylesheet" href="decor.css?v=20261130f">
 </head>
 <body>
   <nav class="topbar" id="topbar" aria-label="Chapters">
@@ -161,9 +161,10 @@
       <div class="controls">
         <span class="label">Stories:</span>
         <div class="seg" role="group" aria-label="Medal stories">
+          <button data-preset="free" class="on">Free explore</button>
           <button data-preset="coldwar">The Cold War race</button>
           <button data-preset="hands">Medals change hands</button>
-          <button data-preset="china">China's rise</button>
+          <button data-preset="home">Home advantage</button>
         </div>
       </div>
       <div class="controls">
@@ -191,7 +192,8 @@
         </form>
         <div id="chips"></div>
       </div>
-      <p class="note"><span id="medal-note"></span> <button type="button" id="medal-years" class="link" hidden></button></p>
+      <p class="note"><span id="medal-note"></span> <button type="button" id="medal-years" class="link" hidden></button>
+        <button type="button" id="medal-storyview" class="link" hidden>Back to the story's view</button></p>
       <div class="chart" id="medal-chart"></div>
       <p class="story-caption" id="medal-caption"></p>
     </section>
@@ -307,8 +309,8 @@
   <div id="tooltip" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-  <script src="decor.js?v=20261130d"></script>
-  <script src="guess.js?v=20261130d"></script>
-  <script src="main.js?v=20261130d"></script>
+  <script src="decor.js?v=20261130f"></script>
+  <script src="guess.js?v=20261130f"></script>
+  <script src="main.js?v=20261130f"></script>
 </body>
 </html>

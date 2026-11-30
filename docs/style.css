@@ -7,7 +7,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 syst
 header, main, footer { max-width: 980px; margin: 0 auto; padding: 0 16px; }
 header { padding-top: 40px; }
 .kicker { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; margin: 0; }
-h1 { font-size: 40px; line-height: 1.1; margin: 6px 0 12px; }
+h1 { font-size: 40px; line-height: 1.1; margin: 6px 0 4px; }
 .lede { font-size: 19px; max-width: 46em; margin: 0 0 8px; }
 h2 { font-size: 24px; margin: 0 0 4px; }
 h3 { font-size: 17px; margin: 18px 0 4px; }
@@ -145,3 +145,4 @@ button.link:disabled { opacity: .4; cursor: default; }
 .scorecard .dim { color: var(--muted); }
 .hit { color: #2a8a3e; font-weight: 700; }
 .miss { color: #c0392b; font-weight: 700; }
+.byline { color: var(--muted); font-size: 15px; margin: 0 0 14px; }

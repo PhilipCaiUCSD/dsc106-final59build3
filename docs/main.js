@@ -307,9 +307,17 @@ function medalChart(medals, games) {
   const byNoc = new Map(medals.countries.map(c => [c.noc, c]));
   const nameToNoc = new Map(medals.countries.map(c => [`${c.name} (${c.noc})`, c.noc]));
   const rows = d3.group(medals.rows, d => d.Season, d => d.NOC);
-  const awardedAt = new Map(games.map(g => [`${g.Season}${g.Year}`, g.medalsAwarded]));
-  const awarded = year => awardedAt.get(`${state.season}${year}`);
-  const state = { season: "Summer", mode: "count", base: 1988, pinned: false, selected: ["USA", "URS", "CHN", "GBR"], preset: null };
+  // Medal types the reader has ticked. Every measure (count, share, change) uses only these.
+  const TYPES = ["Gold", "Silver", "Bronze"];
+  const picked = r => TYPES.reduce((sum, t) => sum + (state.types.has(t) ? r[t] : 0), 0);
+  const typesLabel = () => state.types.size === 3 ? "gold + silver + bronze"
+    : TYPES.filter(t => state.types.has(t)).map(t => t.toLowerCase()).join(" + ");
+  // Medals of each type handed out at each Games (team medals count once, as in the rows).
+  const awardedAt = d3.rollup(medals.rows, v => ({ Gold: d3.sum(v, r => r.Gold), Silver: d3.sum(v, r => r.Silver), Bronze: d3.sum(v, r => r.Bronze) }),
+    r => `${r.Season}${r.Year}`);
+  const awarded = year => picked(awardedAt.get(`${state.season}${year}`) ?? { Gold: 0, Silver: 0, Bronze: 0 });
+  const state = { season: "Summer", mode: "count", base: 1988, pinned: false, selected: ["USA", "URS", "CHN", "GBR"], preset: null,
+    types: new Set(TYPES) };
   const colorOf = new Map();
   const pickColor = noc => {
     if (!colorOf.has(noc)) colorOf.set(noc, PALETTE.find(c => ![...colorOf.values()].includes(c)) ?? "#555");
@@ -341,10 +349,20 @@ function medalChart(medals, games) {
   const markPreset = segButtons("#medals [data-preset]", "preset", key => {
     const p = MEDAL_PRESETS[key];
     colorOf.clear();
+    state.types = new Set(TYPES);  // stories are told with all medals
     Object.assign(state, { selected: [...p.selected], mode: p.mode, season: p.season, preset: key,
       base: p.base ?? state.base, pinned: p.pinned ?? false });
     state.selected.forEach(pickColor);
     snapBase();
+    update();
+  });
+
+  // Medal-type checkboxes. At least one stays ticked: an empty selection would leave nothing to plot.
+  const typeBoxes = d3.selectAll("#medals [data-mt]").on("change", function () {
+    const t = this.dataset.mt;
+    if (!this.checked && state.types.size === 1) { this.checked = true; return; }
+    this.checked ? state.types.add(t) : state.types.delete(t);
+    state.preset = null;
     update();
   });
 
@@ -364,9 +382,9 @@ function medalChart(medals, games) {
 
   // The value plotted for one country at one Games, in the current mode.
   function value(r, c) {
-    if (state.mode === "count") return r.total;
-    if (state.mode === "share") return r.total / awarded(r.Year);
-    return c.baseTotal ? r.total / c.baseTotal : null;
+    if (state.mode === "count") return picked(r);
+    if (state.mode === "share") return awarded(r.Year) ? picked(r) / awarded(r.Year) : null;
+    return c.baseTotal ? picked(r) / c.baseTotal : null;
   }
   const fmtChange = r => Math.abs(r - 1) < 1e-9 ? "0%" : d3.format("+,.0%")(r - 1);
   const fmtValue = v => state.mode === "count" ? fmtInt(v) : state.mode === "share" ? d3.format(".1%")(v) : fmtChange(v);
@@ -406,11 +424,11 @@ function medalChart(medals, games) {
     }
     hover.attr("x1", f.x(year)).attr("x2", f.x(year)).attr("opacity", 1);
     const rowsAt = current.map(c => ({ c, r: c.values.find(v => v.Year === year) }));
-    const lines = rowsAt.filter(d => d.r).sort((a, b) => b.r.total - a.r.total)
+    const lines = rowsAt.filter(d => d.r).sort((a, b) => picked(b.r) - picked(a.r))
       .map(({ c, r }) => {
         const v = value(r, c);
-        const main = state.mode === "count" ? fmtInt(r.total) : v == null ? "–" : fmtValue(v);
-        const extra = state.mode === "count" ? `(${r.Gold} G · ${r.Silver} S · ${r.Bronze} B)` : `(${r.total} medals)`;
+        const main = state.mode === "count" ? fmtInt(picked(r)) : v == null ? "–" : fmtValue(v);
+        const extra = state.mode === "count" ? `(${r.Gold} G · ${r.Silver} S · ${r.Bronze} B)` : `(${picked(r)} medals)`;
         return `<div><span style="color:${c.color}">●</span> ${c.name}: <b>${main}</b> <span class="dim">${extra}</span></div>`;
       })
       .concat(rowsAt.filter(d => !d.r && !competedIn(d.c.noc, year) && d.c.values.length)
@@ -418,17 +436,17 @@ function medalChart(medals, games) {
       .join("");
     const head = state.mode === "change" ? `${cityOf(g)} ${year} vs. ${state.base}` : `${cityOf(g)} ${year}`;
     const foot = state.mode === "change"
-      ? `<div class="dim">All medals awarded: ${fmtChange(awarded(year) / awarded(state.base))}. Click to unlock the base.</div>`
-      : state.mode === "share" ? `<div class="dim">${fmtInt(g.medalsAwarded)} medals awarded</div>` : "";
+      ? `<div class="dim">All ${typesLabel()} medals awarded: ${fmtChange(awarded(year) / awarded(state.base))}. Click to unlock the base.</div>`
+      : state.mode === "share" ? `<div class="dim">${fmtInt(awarded(year))} ${typesLabel()} medals awarded</div>` : "";
     showTip(event, `<div class="dim">${head}</div>${lines || '<div class="dim">None of these countries competed.</div>'}${foot}`);
   }
 
   function updateNote() {
     const text = {
-      count: "Medals per Games (gold + silver + bronze). Team medals count once. Click a name to remove it.",
-      share: "Each country's medals as a share of all medals awarded at that Games, so 1920 and 2016 compare fairly.",
+      count: `Medals per Games (${typesLabel()}). Team medals count once. Click a name to remove it.`,
+      share: `Each country's ${typesLabel()} medals as a share of all ${typesLabel()} medals awarded at that Games, so 1920 and 2016 compare fairly.`,
       change: state.pinned
-        ? `Change in medals since ${state.base}, locked. Click the chart to unlock it, then hover to move the base Games.`
+        ? `Change in ${typesLabel()} medals since ${state.base}, locked. Click the chart to unlock it, then hover to move the base Games.`
         : "Hover to move the base Games, click to lock it. Above the grey dashed line, a country grew faster than the Games did.",
     }[state.mode];
     d3.select("#medal-note").text(text);
@@ -436,12 +454,15 @@ function medalChart(medals, games) {
 
   function update(dur = 400) {
     markSeason(state.season); markMode(state.mode); markPreset(state.preset);
+    typeBoxes.property("checked", function () { return state.types.has(this.dataset.mt); })
+      .attr("title", function () { return state.types.size === 1 && this.checked ? "Keep at least one medal type ticked" : null; });
     updateNote();
     d3.select("#medal-caption").text(state.preset ? MEDAL_PRESETS[state.preset].caption : "");
     const years = seasonYears(state.season);
     current = state.selected.map(noc => {
       const values = series(noc);
-      const baseTotal = values.find(v => v.Year === state.base)?.total ?? 0;
+      const baseRow = values.find(v => v.Year === state.base);
+      const baseTotal = baseRow ? picked(baseRow) : 0;
       return { noc, name: byNoc.get(noc).name, color: pickColor(noc), values, baseTotal };
     });
     // Points to plot: in "change" mode a log scale cannot show zero, so Games with no medals become gaps.
@@ -460,11 +481,11 @@ function medalChart(medals, games) {
       let ticks = [0.05, 0.1, 0.2, 0.5, 1, 2, 3, 5, 10, 20, 50].filter(t => t >= lo && t <= hi);
       if (ticks.length < 4) ticks = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4].filter(t => t >= lo && t <= hi);
       drawY(f, fmtChange, ticks, dur);
-      f.yLabel.text(`Change in ${state.season} medals since ${state.base} (log scale)`);
+      f.yLabel.text(`Change in ${state.season} medals (${typesLabel()}) since ${state.base} (log scale)`);
     } else {
       f.y = d3.scaleLinear().domain([0, d3.max(all, d => d.v) || 10]).range([f.h - f.m.b, f.m.t]).nice();
       drawY(f, state.mode === "share" ? fmtPct : d3.format("d"), null, dur);
-      f.yLabel.text(state.mode === "share" ? `Share of all ${state.season} medals awarded` : `${state.season} medals per Games (gold + silver + bronze)`);
+      f.yLabel.text(state.mode === "share" ? `Share of all ${state.season} ${typesLabel()} medals awarded` : `${state.season} medals per Games (${typesLabel()})`);
     }
 
     // Base marker and 0% line for change mode.
@@ -486,7 +507,7 @@ function medalChart(medals, games) {
 
     // End labels, nudged apart so they don't overlap.
     const ends = current.filter(c => c.pts.length).map(c => ({ key: c.noc, color: c.color, text: c.noc, d: c.pts.at(-1) }))
-      .concat(ref.length ? [{ key: "ref", color: "#7a7a80", text: "All medals", d: ref.at(-1) }] : [])
+      .concat(ref.length ? [{ key: "ref", color: "#7a7a80", text: state.types.size === 3 ? "All medals" : `All ${typesLabel()}`, d: ref.at(-1) }] : [])
       .map(e => ({ ...e, y: f.y(e.d.v) })).sort((a, b) => a.y - b.y);
     ends.forEach((e, i) => { if (i && e.y - ends[i - 1].y < 14) e.y = ends[i - 1].y + 14; });
     f.plot.selectAll("text.end-label").data(ends, d => d.key).join("text").attr("class", "end-label")
@@ -497,7 +518,7 @@ function medalChart(medals, games) {
     if (current.every(c => !c.pts.length)) {
       const msg = !state.selected.length ? "Add a country to start."
         : change ? `None of these countries won a medal in ${state.base}. Pick another base Games.`
-        : `None of these countries won a ${state.season} medal.`;
+        : `None of these countries won a ${state.season} medal of the ticked types.`;
       f.plot.append("text").attr("class", "empty").attr("x", (f.m.l + W - f.m.r) / 2).attr("y", f.h / 2).attr("text-anchor", "middle").text(msg);
     }
 

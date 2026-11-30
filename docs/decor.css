@@ -184,3 +184,5 @@ button.primary:hover:not(:disabled) { transform: translateY(-1px); background: #
 .finale-photo figcaption { position: absolute; right: 0; bottom: 10px; z-index: 1; font-size: 11px; color: rgba(255,255,255,.6); }
 @media (max-width: 760px) { .finale-photo { height: 220px; } }
 html, body { overflow-x: clip; }
+.medal-types label { gap: 0; }
+.medal-types .medal { width: 14px; height: 14px; margin: 0 4px 0 2px; }

@@ -10,15 +10,8 @@ function decorInit() {
   chartDrawOn();
 }
 
-// ---------------- Hero: drag to compare Athens 1896 with Rio 2016 ----------------
-// Each side shows a photo if docs/img has one; otherwise its athletes drawn to scale, one dot each.
+// ---------------- Hero: drag to compare the Athens 1896 and Rio 2016 stadiums ----------------
 // Only numbers already stated in the intro appear here, so nothing gives away a later guess.
-const HERO_ATHLETES = { then: 176, now: 11179 };
-const PHOTO_CREDITS = {
-  // Fill in when photos are added, e.g. then: "Athens 1896: Author, Public domain, via Wikimedia Commons",
-  then: "", now: "",
-};
-
 function heroCompare() {
   const box = document.getElementById("compare");
   const divider = box.querySelector(".divider");
@@ -29,34 +22,6 @@ function heroCompare() {
     box.style.setProperty("--pos", `${pos}%`);
     divider.setAttribute("aria-valuenow", Math.round(pos));
   }
-
-  // Dots to scale, scattered with a fixed seed so the picture is the same on every visit.
-  function drawDots() {
-    box.querySelectorAll(".pane").forEach(fig => {
-      const key = fig.classList.contains("then") ? "then" : "now";
-      const canvas = fig.querySelector("canvas");
-      const w = fig.clientWidth, h = fig.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = w * dpr; canvas.height = h * dpr;
-      const ctx = canvas.getContext("2d");
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      let seed = key === "then" ? 11 : 29;
-      const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-      const n = HERO_ATHLETES[key], r = key === "then" ? 2.6 : 1.25;
-      ctx.fillStyle = key === "then" ? "rgba(232,205,160,.85)" : "rgba(170,210,255,.8)";
-      for (let i = 0; i < n; i++) {
-        ctx.beginPath(); ctx.arc(8 + rand() * (w - 16), 8 + rand() * (h - 70), r, 0, Math.PI * 2); ctx.fill();
-      }
-    });
-    const anyDots = box.querySelector(".noimg");
-    box.querySelector(".dot-note").hidden = !anyDots;
-  }
-  // Images that fail to load mark their side .noimg (inline onerror); redraw once everything settles.
-  window.addEventListener("load", drawDots);
-  window.addEventListener("resize", drawDots);
-  drawDots();
-
-  const credit = [PHOTO_CREDITS.then, PHOTO_CREDITS.now].filter(Boolean).join(" · ");
-  document.getElementById("photo-credit").textContent = credit;
 
   const fromEvent = e => {
     const r = box.getBoundingClientRect();

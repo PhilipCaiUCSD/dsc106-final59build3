@@ -22,14 +22,33 @@ function renderScore() {
     ? `And your body type? Closest to the average Olympic <b>${fit.sport}</b> ${fit.sexLabel === "men" ? "man" : "woman"}.`
     : "");
   const answered = rows.filter(r => r[1]);
+  const tiers = rows.map(r => tier(r[1]));
+  const gold = tiers.filter(t => t === "gold").length, silver = tiers.filter(t => t === "silver").length;
+  d3.select("#score-haul").html(answered.length
+    ? `Your medal haul: ${'<span class="medal gold"></span>'.repeat(gold)}${'<span class="medal silver"></span>'.repeat(silver)}
+       <b>${gold}</b> gold, <b>${silver}</b> silver${gold + silver === 0 ? ". Like most countries in Rio, you go home empty-handed." : "."}`
+    : "");
   d3.select("#score-hint").attr("hidden", answered.length === rows.length ? true : null);
 }
 
-// "Close" means within 15% of the true value.
+// Medal tiers: gold within 15% of the true value, silver within 35%, otherwise no medal.
+function tier(g) {
+  if (!g || g.guess == null) return null;
+  const off = Math.abs(g.guess - g.actual) / g.actual;
+  return off <= 0.15 ? "gold" : off <= 0.35 ? "silver" : null;
+}
 function verdict(g) {
-  const off = (g.guess - g.actual) / g.actual;
-  if (Math.abs(off) <= 0.15) return '<span class="hit">close</span>';
-  return off < 0 ? '<span class="miss">too low</span>' : '<span class="miss">too high</span>';
+  const t = tier(g), dir = g.guess < g.actual ? "too low" : "too high";
+  if (t === "gold") return '<span class="medal gold" aria-hidden="true"></span><span class="hit">close</span>';
+  if (t === "silver") return `<span class="medal silver" aria-hidden="true"></span><span class="near">near, ${dir}</span>`;
+  return `<span class="miss">${dir}</span>`;
+}
+
+// Called after every reveal: mark the card answered and celebrate a medal-worthy guess.
+function afterReveal(cardId, g) {
+  d3.select(cardId).classed("done", true);
+  const t = tier(g);
+  if (t && typeof celebrate === "function") celebrate(document.querySelector(`${cardId} .result`), t);
 }
 
 // ---------------- Guess 1. Draw the women's share line ----------------
@@ -149,6 +168,7 @@ function drawItChart(games) {
       `The share crawled for 80 years, reaching only 1 in 5 by 1976, then more than doubled in the next 40, to <b>${fmtPct(actual)}</b> in Rio.`);
     annotate(f, notes, 1300);
     renderScore();
+    afterReveal("#drawit", GUESSES.women);
   }
   reveal.on("click", () => show(false));
   d3.select("#drawit-skip").on("click", () => show(true));
@@ -203,6 +223,7 @@ function medalGuess(games) {
     d3.select("#spread-gate").classed("locked", false);
     d3.select("#gate-msg").attr("hidden", true);
     renderScore();
+    afterReveal("#unitguess", GUESSES.nations);
   }
   d3.select("#unit-reveal").on("click", () => show(false));
   d3.select("#unit-skip").on("click", () => show(true));
@@ -268,6 +289,7 @@ function boycottQuiz(medals) {
       "Neither country has won that many at a single Games since. The chart below now shows the whole Cold War race.");
     document.querySelector('#medals [data-preset="coldwar"]')?.click();
     renderScore();
+    afterReveal("#boycott", GUESSES.boycott);
   }
   d3.select("#boycott-reveal").on("click", () => show(false));
   d3.select("#boycott-skip").on("click", () => show(true));

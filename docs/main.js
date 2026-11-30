@@ -106,6 +106,7 @@ function annotate(f, notes, delay = 350) {
 
 Promise.all([d3.json("data/games.json"), d3.json("data/medals.json"), d3.json("data/bodies.json")])
   .then(([games, medals, bodies]) => {
+    if (typeof decorInit === "function") decorInit(games);
     drawItChart(games);
     growthChart(games);
     medalGuess(games);
@@ -672,6 +673,9 @@ function bodyChart(bodies) {
       return;
     }
     you = { h, w };
+    const star = youG.select("path").classed("pop", false).node();
+    void star.getBoundingClientRect();
+    star.classList.add("pop");
     const { near, far } = matchYou(centroids());
     state.sport = near.s;
     update();
@@ -681,6 +685,7 @@ function bodyChart(bodies) {
       <b>${sports[far.s].name}</b> (${far.h.toFixed(0)} cm, ${far.w.toFixed(0)} kg).
       <span class="dim">Comparing with Olympic ${SEX[state.sex]}. Switch Women/Men above to compare with the other group.</span>`);
     GUESSES.body = { sport: sports[near.s].name, sexLabel: SEX[state.sex] };
+    d3.select("#fit").classed("done", true);
     renderScore();
   }
   d3.select("#fit-form").on("submit", event => { event.preventDefault(); findMatch(); });

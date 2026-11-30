@@ -4,10 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Visualizing Historic Olympic Trends</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="decor.css">
 </head>
 <body>
-  <header>
+  <nav class="topbar" id="topbar" aria-label="Chapters">
+    <div class="topbar-inner">
+      <a class="tb-title" href="#top">120 Years of the Olympics</a>
+      <a href="#growth" data-sec="growth"><b>1</b> Showed up</a>
+      <a href="#spread" data-sec="spread"><b>2</b> Medals</a>
+      <a href="#bodies" data-sec="bodies"><b>3</b> Bodies</a>
+      <a href="#takeaways" data-sec="takeaways"><b>4</b> Takeaways</a>
+    </div>
+    <div class="progress"><i id="progress"></i></div>
+  </nav>
+
+  <header class="hero" id="top">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="hero-inner">
     <p class="kicker">DSC 106 Final Project · Team 59</p>
     <h1>120 Years of the Olympics</h1>
     <p class="byline">By Philip Cai, Vidit Batta, and Rayaan Ahmed</p>
@@ -21,10 +39,20 @@
       <a href="#bodies"><b>3</b> So athletes specialized</a>
       <a href="#takeaways"><b>4</b> Takeaways</a>
     </nav>
+    <div class="hero-stats" aria-label="Summer Games, 1896 to 2016">
+      <div><span class="num" id="hs-year">1896</span><span class="lab" id="hs-city">Athens</span></div>
+      <div><span class="num" id="hs-ath">176</span><span class="lab">athletes</span></div>
+      <div><span class="num" id="hs-cty">12</span><span class="lab">countries</span></div>
+      <div><span class="num" id="hs-wom">0%</span><span class="lab">women</span></div>
+    </div>
+    <p class="hero-legend"><i class="lg-w"></i> women <i class="lg-m"></i> men · each dot is about 12 athletes
+      <button type="button" id="hero-replay" class="hero-replay" hidden>Replay</button></p>
+    <a class="scroll-cue" href="#growth" aria-label="Start reading"><span>Start</span><i></i></a>
+    </div>
   </header>
 
   <main>
-    <section class="viz" id="growth">
+    <section class="viz" id="growth" data-num="01">
       <p class="part">Part 1 · And the world showed up</p>
       <h2>Who goes to the Games</h2>
       <div class="guess" id="drawit">
@@ -56,7 +84,7 @@
       <div class="chart" id="growth-chart"></div>
     </section>
 
-    <section class="viz" id="spread">
+    <section class="viz" id="spread" data-num="02">
       <p class="part">Part 2 · But the medals did not follow</p>
       <h2>Who goes home with a medal?</h2>
       <div class="guess" id="unitguess">
@@ -145,7 +173,7 @@
       <p class="story-caption" id="medal-caption"></p>
     </section>
 
-    <section class="viz" id="bodies">
+    <section class="viz" id="bodies" data-num="03">
       <p class="part">Part 3 · Therefore, athletes specialized</p>
       <h2>Every sport has its own body</h2>
       <p class="story">With 200 countries chasing the same medals, being fit is not enough. Each sport now selects for a
@@ -197,10 +225,17 @@
       </div>
     </section>
 
-    <section class="viz" id="takeaways">
+    <section class="viz" id="takeaways" data-num="04">
       <p class="part">Takeaways</p>
       <h2>What 120 years of results say</h2>
-      <p class="big-takeaway">The Games opened up to the world. The podium didn't.</p>
+      <div class="takeaway-head">
+        <p class="big-takeaway">The Games opened up to the world. <span>The podium didn't.</span></p>
+        <div class="podium" aria-hidden="true">
+          <div class="step s2"><i class="medal silver"></i><span>2</span></div>
+          <div class="step s1"><i class="medal gold"></i><span>1</span></div>
+          <div class="step s3"><i class="medal bronze"></i><span>3</span></div>
+        </div>
+      </div>
       <p class="story">You saw it chart by chart: the line of countries and women arriving kept climbing, while the gold
         squares stayed a minority and a handful of countries kept most of the medals. The only way left to win was to
         specialize.</p>
@@ -211,6 +246,7 @@
           <tbody></tbody>
         </table>
         <p class="note" id="score-hint">Scroll back up and make the guesses you skipped to complete your scorecard.</p>
+        <p class="haul" id="score-haul"></p>
         <p id="score-fit"></p>
       </div>
       <ol class="takeaways">
@@ -244,6 +280,7 @@
   <div id="tooltip" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="decor.js"></script>
   <script src="guess.js"></script>
   <script src="main.js"></script>
 </body>

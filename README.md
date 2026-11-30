@@ -32,3 +32,14 @@ reveal, modelled on past award-winning DSC 106 projects:
 4. **Where would you fit?:** enter your height and weight to find the sport whose average athlete is closest to you.
 
 A scorecard in the Takeaways compares every guess with the data. The guess logic is in `docs/guess.js`.
+
+## build3: decoration and motion
+
+Built on the `guess-reveal` build, adding `docs/decor.js` and `docs/decor.css`:
+
+- Animated hero: one dot per ~12 athletes fills the screen Games by Games from 1896 to 2016 (women and men
+  coloured separately), with a scoreboard of year, athletes, countries and women's share.
+- Sticky chapter bar with reading progress, chapter numerals, and full-width colour bands per chapter.
+- Content slides in on scroll; chart lines draw themselves the first time they are seen.
+- Guesses earn gold (within 15%) or silver (within 35%) medals with confetti; the scorecard tallies your medal haul.
+- Podium finale in the takeaways. All motion is turned off for readers with "reduce motion" set.

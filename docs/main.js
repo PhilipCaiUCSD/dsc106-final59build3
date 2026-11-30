@@ -67,13 +67,28 @@ function frame(selector, { h = H, m = M } = {}) {
       .attr("text-anchor", "middle").text(g.label.split(":")[0]);
   });
   const grid = svg.append("g").attr("class", "grid").attr("transform", `translate(${m.l},0)`);
-  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.b})`)
+  const xAxis = svg.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.b})`)
     .call(d3.axisBottom(x).tickFormat(d3.format("d")).ticks(12));
   const yAxis = svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`);
   const yLabel = svg.append("text").attr("class", "axis-label").attr("x", m.l).attr("y", m.t - 10);
   const plot = svg.append("g");
   const ann = svg.append("g").attr("class", "annotations");
-  return { svg, x, y, grid, yAxis, yLabel, plot, ann, h, m };
+  return { svg, x, y, grid, yAxis, yLabel, plot, ann, h, m, xAxis, bands };
+}
+
+// Zoom a frame's time axis to `domain` (years). When zoomed in, tick every Games in `tickYears`.
+function setXDomain(f, domain, tickYears, dur = 400) {
+  f.x.domain(domain);
+  const axis = d3.axisBottom(f.x).tickFormat(d3.format("d"));
+  tickYears ? axis.tickValues(tickYears) : axis.ticks(12);
+  f.xAxis.transition().duration(dur).call(axis);
+  const lo = f.m.l, hi = W - f.m.r;
+  const clampX = v => Math.max(lo, Math.min(hi, v));
+  f.bands.selectAll("rect").data(NO_GAMES).transition().duration(dur)
+    .attr("x", g => clampX(f.x(g.from))).attr("width", g => clampX(f.x(g.to)) - clampX(f.x(g.from)));
+  f.bands.selectAll("text").data(NO_GAMES).transition().duration(dur)
+    .attr("x", g => (clampX(f.x(g.from)) + clampX(f.x(g.to))) / 2)
+    .attr("opacity", g => clampX(f.x(g.to)) - clampX(f.x(g.from)) < 24 ? 0 : 1);  // too narrow to label
 }
 
 function drawY(f, fmt, tickValues, dur = 400) {
@@ -282,25 +297,28 @@ const MEDAL_EVENTS = {
   ],
   Winter: [{ year: 1992, label: "1992: USSR breaks up" }],
 };
+// Stories: each sets the countries, measure and medal types, and zooms to the years that matter.
 const MEDAL_PRESETS = {
   coldwar: {
-    selected: ["USA", "URS", "GDR", "FRG"], mode: "count", season: "Summer",
+    selected: ["USA", "URS", "GDR", "FRG"], mode: "count", season: "Summer", years: [1948, 1992],
     caption: "The US and the Soviet Union traded first place for 36 years, and each boycott handed the other a record: " +
       "195 Soviet medals in 1980, 173 American medals in 1984. East Germany out-won West Germany at every Games both " +
       "attended from 1972 on, often by more than double.",
   },
-  oldpowers: {
-    selected: ["GBR", "FRA", "SWE", "USA"], mode: "share", season: "Summer",
-    caption: "Early hosts swept their own Games: Britain took 45% of the medals in London 1908, France 35% in Paris 1900, " +
-      "the US 82% in St. Louis 1904. Since 1960 neither Britain nor France has topped 7%, and Sweden fell from 21% in 1912 to about 1%.",
+  hands: {
+    selected: ["SWE", "FIN", "CHN", "JPN"], mode: "share", season: "Summer", years: [1920, 2016],
+    caption: "Shares fall for everyone as more countries join, but these didn't just thin out, they changed hands. " +
+      "In 1920 Sweden (14%) and Finland (8%) took more than a fifth of all medals between them; in Rio 2016 the two had about 1%. " +
+      "China won nothing at its Games from 1932 to 1952, then took 7% in Rio, and Japan rose from under 1% in 1920 to 4%.",
   },
   china: {
-    selected: ["CHN", "USA", "GBR", "FRA"], mode: "change", season: "Summer", base: 1988, pinned: true,
-    caption: "Measured against Seoul 1988, China's medal count more than tripled by its home Games in Beijing (+257%), " +
-      "while the number of medals awarded grew only 30% (the grey dashed line). Britain nearly tripled by 2016. " +
-      "Click the chart to unlock the base, then hover to move it.",
+    selected: ["CHN", "USA", "GBR", "RUS"], mode: "rank", types: ["Gold"], season: "Summer", years: [1984, 2016],
+    caption: "Ranked by gold medals, China climbed from 4th in 1984 to 1st at its home Games in Beijing 2008, with 51 golds: " +
+      "the only Summer Games from 1996 to 2016 where the US did not win the most. Britain, 36th in 1996 (below the chart), " +
+      "climbed to 2nd by 2016.",
   },
 };
+const RANK_CAP = 30;  // the rank view never goes below #30, so the top of the table stays readable
 
 function medalChart(medals, games) {
   const f = frame("#medal-chart", { h: 430, m: { ...M, t: 74 } });
@@ -317,7 +335,24 @@ function medalChart(medals, games) {
     r => `${r.Season}${r.Year}`);
   const awarded = year => picked(awardedAt.get(`${state.season}${year}`) ?? { Gold: 0, Silver: 0, Bronze: 0 });
   const state = { season: "Summer", mode: "count", base: 1988, pinned: false, selected: ["USA", "URS", "CHN", "GBR"], preset: null,
-    types: new Set(TYPES) };
+    types: new Set(TYPES), years: null };
+  const FULL = [1894, 2018];
+  const inRange = y => !state.years || (y >= state.years[0] && y <= state.years[1]);
+
+  // Rank of every medal-winning country at each Games, by the ticked medal types (ties share a rank).
+  const rankCache = new Map();
+  function rankOf(year, noc) {
+    const key = `${state.season}|${[...state.types].sort()}`;
+    if (!rankCache.has(key)) {
+      const table = new Map();
+      d3.group(medals.rows.filter(r => r.Season === state.season), r => r.Year).forEach((rs, y) => {
+        const counts = rs.map(r => [r.NOC, picked(r)]).filter(d => d[1] > 0);
+        table.set(y, new Map(counts.map(([n, v]) => [n, 1 + counts.filter(d => d[1] > v).length])));
+      });
+      rankCache.set(key, table);
+    }
+    return rankCache.get(key).get(year)?.get(noc) ?? null;
+  }
   const colorOf = new Map();
   const pickColor = noc => {
     if (!colorOf.has(noc)) colorOf.set(noc, PALETTE.find(c => ![...colorOf.values()].includes(c)) ?? "#555");
@@ -349,8 +384,8 @@ function medalChart(medals, games) {
   const markPreset = segButtons("#medals [data-preset]", "preset", key => {
     const p = MEDAL_PRESETS[key];
     colorOf.clear();
-    state.types = new Set(TYPES);  // stories are told with all medals
-    Object.assign(state, { selected: [...p.selected], mode: p.mode, season: p.season, preset: key,
+    state.types = new Set(p.types ?? TYPES);
+    Object.assign(state, { selected: [...p.selected], mode: p.mode, season: p.season, preset: key, years: p.years ?? null,
       base: p.base ?? state.base, pinned: p.pinned ?? false });
     state.selected.forEach(pickColor);
     snapBase();
@@ -384,10 +419,12 @@ function medalChart(medals, games) {
   function value(r, c) {
     if (state.mode === "count") return picked(r);
     if (state.mode === "share") return awarded(r.Year) ? picked(r) / awarded(r.Year) : null;
+    if (state.mode === "rank") return rankOf(r.Year, r.NOC);
     return c.baseTotal ? picked(r) / c.baseTotal : null;
   }
   const fmtChange = r => Math.abs(r - 1) < 1e-9 ? "0%" : d3.format("+,.0%")(r - 1);
-  const fmtValue = v => state.mode === "count" ? fmtInt(v) : state.mode === "share" ? d3.format(".1%")(v) : fmtChange(v);
+  const fmtValue = v => state.mode === "count" ? fmtInt(v) : state.mode === "share" ? d3.format(".1%")(v)
+    : state.mode === "rank" ? `#${v}` : fmtChange(v);
 
   const line = d3.line().x(d => f.x(d.Year)).y(d => f.y(d.v));
   const eventG = f.svg.append("g").attr("class", "events");
@@ -411,7 +448,7 @@ function medalChart(medals, games) {
 
   let current = [];
   function hoverAt(event) {
-    const years = seasonYears(state.season);
+    const years = seasonYears(state.season).filter(inRange);
     const [mx] = d3.pointer(event, f.svg.node());
     const year = nearestYear(years, f.x.invert(mx));
     const g = games.find(d => d.Year === year && d.Season === state.season);
@@ -427,8 +464,9 @@ function medalChart(medals, games) {
     const lines = rowsAt.filter(d => d.r).sort((a, b) => picked(b.r) - picked(a.r))
       .map(({ c, r }) => {
         const v = value(r, c);
-        const main = state.mode === "count" ? fmtInt(picked(r)) : v == null ? "–" : fmtValue(v);
-        const extra = state.mode === "count" ? `(${r.Gold} G · ${r.Silver} S · ${r.Bronze} B)` : `(${picked(r)} medals)`;
+        const main = state.mode === "count" ? fmtInt(picked(r)) : v == null ? (state.mode === "rank" ? "no medal" : "–") : fmtValue(v);
+        const extra = state.mode === "count" ? `(${r.Gold} G · ${r.Silver} S · ${r.Bronze} B)`
+          : `(${picked(r)} ${state.mode === "rank" ? typesLabel() + " " : ""}medals)`;
         return `<div><span style="color:${c.color}">●</span> ${c.name}: <b>${main}</b> <span class="dim">${extra}</span></div>`;
       })
       .concat(rowsAt.filter(d => !d.r && !competedIn(d.c.noc, year) && d.c.values.length)
@@ -445,20 +483,28 @@ function medalChart(medals, games) {
     const text = {
       count: `Medals per Games (${typesLabel()}). Team medals count once. Click a name to remove it.`,
       share: `Each country's ${typesLabel()} medals as a share of all ${typesLabel()} medals awarded at that Games, so 1920 and 2016 compare fairly.`,
+      rank: `Rank by ${typesLabel()} medals among all countries at each Games (#1 = most; ties share a rank). Finishes below #${RANK_CAP} are left off.`,
       change: state.pinned
         ? `Change in ${typesLabel()} medals since ${state.base}, locked. Click the chart to unlock it, then hover to move the base Games.`
         : "Hover to move the base Games, click to lock it. Above the grey dashed line, a country grew faster than the Games did.",
     }[state.mode];
     d3.select("#medal-note").text(text);
+    // Stories zoom to their years; this link toggles between the story's years and the full history.
+    const p = state.preset && MEDAL_PRESETS[state.preset];
+    d3.select("#medal-years").attr("hidden", p?.years ? null : true)
+      .text(state.years ? "Show all years" : p?.years ? `Back to ${p.years[0]}–${p.years[1]}` : "")
+      .on("click", () => { state.years = state.years ? null : p.years; update(); });
   }
 
   function update(dur = 400) {
     markSeason(state.season); markMode(state.mode); markPreset(state.preset);
     typeBoxes.property("checked", function () { return state.types.has(this.dataset.mt); })
       .attr("title", function () { return state.types.size === 1 && this.checked ? "Keep at least one medal type ticked" : null; });
+    if (!state.preset) state.years = null;  // leaving a story returns to the full history
     updateNote();
     d3.select("#medal-caption").text(state.preset ? MEDAL_PRESETS[state.preset].caption : "");
-    const years = seasonYears(state.season);
+    const years = seasonYears(state.season).filter(inRange);
+    setXDomain(f, state.years ? [state.years[0] - 2, state.years[1] + 2] : FULL, state.years ? years : null, dur);
     current = state.selected.map(noc => {
       const values = series(noc);
       const baseRow = values.find(v => v.Year === state.base);
@@ -467,8 +513,8 @@ function medalChart(medals, games) {
     });
     // Points to plot: in "change" mode a log scale cannot show zero, so Games with no medals become gaps.
     current.forEach(c => {
-      c.pts = c.values.map(r => ({ ...r, v: value(r, c) }))
-        .filter(p => p.v != null && (state.mode !== "change" || p.v > 0));
+      c.pts = c.values.filter(r => inRange(r.Year)).map(r => ({ ...r, v: value(r, c) }))
+        .filter(p => p.v != null && (state.mode !== "change" || p.v > 0) && (state.mode !== "rank" || p.v <= RANK_CAP));
     });
     const ref = state.mode === "change"
       ? years.map(y => ({ Year: y, v: awarded(y) / awarded(state.base) })) : [];
@@ -482,6 +528,12 @@ function medalChart(medals, games) {
       if (ticks.length < 4) ticks = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4].filter(t => t >= lo && t <= hi);
       drawY(f, fmtChange, ticks, dur);
       f.yLabel.text(`Change in ${state.season} medals (${typesLabel()}) since ${state.base} (log scale)`);
+    } else if (state.mode === "rank") {
+      // #1 at the top; the bottom fits the worst rank shown, between #10 and #30.
+      const bottom = Math.max(10, Math.min(RANK_CAP, Math.ceil((d3.max(all, d => d.v) ?? 10) / 5) * 5));
+      f.y = d3.scaleLinear().domain([0.5, bottom + 0.5]).range([f.m.t, f.h - f.m.b]);
+      drawY(f, d => `#${d}`, [1, 5, 10, 15, 20, 25, 30].filter(t => t <= bottom), dur);
+      f.yLabel.text(`${state.season} rank by ${typesLabel()} medals (#1 = most)`);
     } else {
       f.y = d3.scaleLinear().domain([0, d3.max(all, d => d.v) || 10]).range([f.h - f.m.b, f.m.t]).nice();
       drawY(f, state.mode === "share" ? fmtPct : d3.format("d"), null, dur);
@@ -490,7 +542,7 @@ function medalChart(medals, games) {
 
     // Base marker and 0% line for change mode.
     const change = state.mode === "change";
-    baseLine.attr("opacity", change ? 1 : 0).classed("pinned", state.pinned)
+    baseLine.attr("opacity", change && inRange(state.base) ? 1 : 0).classed("pinned", state.pinned)
       .call(g => g.select("line").attr("x1", f.x(state.base)).attr("x2", f.x(state.base)))
       .call(g => g.select("text").attr("x", f.x(state.base)).text(`${state.pinned ? "locked: " : ""}${state.base}`));
     zeroLine.attr("opacity", change ? 1 : 0).attr("y1", change ? f.y(1) : 0).attr("y2", change ? f.y(1) : 0);
@@ -518,12 +570,13 @@ function medalChart(medals, games) {
     if (current.every(c => !c.pts.length)) {
       const msg = !state.selected.length ? "Add a country to start."
         : change ? `None of these countries won a medal in ${state.base}. Pick another base Games.`
+        : state.mode === "rank" ? `None of these countries finished in the top ${RANK_CAP}.`
         : `None of these countries won a ${state.season} medal of the ticked types.`;
       f.plot.append("text").attr("class", "empty").attr("x", (f.m.l + W - f.m.r) / 2).attr("y", f.h / 2).attr("text-anchor", "middle").text(msg);
     }
 
     // Story events: a dotted line at the year and a label in the margin above the plot.
-    const ev = MEDAL_EVENTS[state.season];
+    const ev = MEDAL_EVENTS[state.season].filter(d => inRange(d.year));
     eventG.selectAll("g.event").data(ev, d => d.label).join(enter => {
       const g = enter.append("g").attr("class", "event");
       g.append("line"); g.append("text");

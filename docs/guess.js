@@ -59,18 +59,18 @@ function drawItChart(games) {
   const years = truth.map(d => d.Year);
   const guess = years.map(Year => ({ Year, v: null }));
   const color = SEASON_COLOR.Summer;
-  const YMAX = 0.6;
+  const YMAX = 1;  // the full 0-100% range, so the axis itself does not hint at the answer
 
   const f = frame("#drawit-chart", { h: 330 });
   f.y.domain([0, YMAX]);
-  drawY(f, fmtPct, [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6], 0);
+  drawY(f, fmtPct, d3.range(0, 1.01, 0.1), 0);
   f.yLabel.text("Share of Summer Olympians who were women");
 
   const line = d3.line().defined(d => d.v != null).x(d => f.x(d.Year)).y(d => f.y(d.v));
   const zoneX = f.x(1942);
   const zone = f.svg.insert("rect", ":first-child").attr("class", "draw-zone")
     .attr("x", zoneX).attr("y", f.m.t).attr("width", W - f.m.r - zoneX + 10).attr("height", f.h - f.m.t - f.m.b);
-  const hint = f.svg.append("text").attr("class", "draw-hint").attr("x", (zoneX + W - f.m.r) / 2).attr("y", f.y(0.48))
+  const hint = f.svg.append("text").attr("class", "draw-hint").attr("x", (zoneX + W - f.m.r) / 2).attr("y", f.y(0.62))
     .attr("text-anchor", "middle").text("Drag here to draw your line from 1948 to 2016");
   f.plot.append("path").attr("class", "series").attr("stroke", color).attr("d", line(known));
   f.plot.selectAll("circle.known").data(known).join("circle").attr("class", "dot known").attr("r", 3.5)

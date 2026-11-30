@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261130c">
-  <link rel="stylesheet" href="decor.css?v=20261130c">
+  <link rel="stylesheet" href="style.css?v=20261130d">
+  <link rel="stylesheet" href="decor.css?v=20261130d">
 </head>
 <body>
   <nav class="topbar" id="topbar" aria-label="Chapters">
@@ -162,7 +162,7 @@
         <span class="label">Stories:</span>
         <div class="seg" role="group" aria-label="Medal stories">
           <button data-preset="coldwar">The Cold War race</button>
-          <button data-preset="oldpowers">The old powers fade</button>
+          <button data-preset="hands">Medals change hands</button>
           <button data-preset="china">China's rise</button>
         </div>
       </div>
@@ -171,6 +171,7 @@
           <button data-mm="count" class="on">Medals</button>
           <button data-mm="share">Share of all medals</button>
           <button data-mm="change">Change since…</button>
+          <button data-mm="rank">Rank</button>
         </div>
         <div class="seg" role="group" aria-label="Medal season">
           <button data-ms="Summer" class="on">Summer</button>
@@ -190,7 +191,7 @@
         </form>
         <div id="chips"></div>
       </div>
-      <p class="note" id="medal-note"></p>
+      <p class="note"><span id="medal-note"></span> <button type="button" id="medal-years" class="link" hidden></button></p>
       <div class="chart" id="medal-chart"></div>
       <p class="story-caption" id="medal-caption"></p>
     </section>
@@ -306,8 +307,8 @@
   <div id="tooltip" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-  <script src="decor.js?v=20261130c"></script>
-  <script src="guess.js?v=20261130c"></script>
-  <script src="main.js?v=20261130c"></script>
+  <script src="decor.js?v=20261130d"></script>
+  <script src="guess.js?v=20261130d"></script>
+  <script src="main.js?v=20261130d"></script>
 </body>
 </html>

@@ -57,6 +57,7 @@ header.hero {
   background: rgba(7,15,28,.7); color: #e3eaf5; font-size: 12px; padding: 4px 12px; border-radius: 999px; white-space: nowrap; transition: opacity .4s; }
 .compare-hint.used { opacity: 0; }
 .credit { margin: 8px 2px 0; font-size: 11px; color: #7f93b1; text-align: right; }
+.credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
 .scroll-cue { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); color: #c3d0e3; text-decoration: none;
   display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; }

@@ -7,10 +7,13 @@ const GOLD = "#c9a227";
 
 function renderScore() {
   const rows = [
-    ["Share of Rio 2016 athletes who were women", GUESSES.women, d => fmtPct(d.guess), d => fmtPct(d.actual)],
     ["Countries that won a medal in Rio", GUESSES.nations, d => `${d.guess} of ${d.total}`, d => `${d.actual} of ${d.total}`],
     ["Soviet medals at Moscow 1980", GUESSES.boycott, d => fmtInt(d.guess), d => fmtInt(d.actual)],
+    ["Share of Rio 2016 athletes who were women", GUESSES.women, d => fmtPct(d.guess), d => fmtPct(d.actual)],
   ];
+  // Experimental Part 4 adds a bonus row only when its section is on the page.
+  if (document.getElementById("ages"))
+    rows.push(["Bonus: average age of a woman gymnast, 1980", GUESSES.age, d => d3.format(".1f")(d.guess), d => d3.format(".1f")(d.actual)]);
   const tbody = d3.select("#scorecard tbody");
   tbody.selectAll("tr").data(rows).join("tr").html(([label, g, you, real]) => `
     <td>${label}</td>
@@ -23,32 +26,55 @@ function renderScore() {
     : "");
   const answered = rows.filter(r => r[1]);
   const tiers = rows.map(r => tier(r[1]));
-  const gold = tiers.filter(t => t === "gold").length, silver = tiers.filter(t => t === "silver").length;
+  const n = t => tiers.filter(x => x === t).length;
+  const gold = n("gold"), silver = n("silver"), bronze = n("bronze");
+  const icons = TIER_NAMES.map(t => `<span class="medal ${t}"></span>`.repeat(n(t))).join("");
   d3.select("#score-haul").html(answered.length
-    ? `Your medal haul: ${'<span class="medal gold"></span>'.repeat(gold)}${'<span class="medal silver"></span>'.repeat(silver)}
-       <b>${gold}</b> gold, <b>${silver}</b> silver${gold + silver === 0 ? ". Like most countries in Rio, you go home empty-handed." : "."}`
+    ? `Your medal haul: ${icons} <b>${gold}</b> gold, <b>${silver}</b> silver, <b>${bronze}</b> bronze` +
+      (gold + silver + bronze === 0 ? ". Like most countries in Rio, you go home empty-handed." : gold === rows.length ? ". A clean sweep!" : ".")
     : "");
   d3.select("#score-hint").attr("hidden", answered.length === rows.length ? true : null);
 }
 
-// Medal tiers: gold within 15% of the true value, silver within 35%, otherwise no medal.
+// Medal tiers for each guess: [gold, silver, bronze] limits on how far off the guess may be.
+// The women's share is graded in percentage points; the counts are graded relative to the answer.
+// Anything beyond the bronze limit wins no medal.
+const TIERS = {
+  women:   { limits: [0.04, 0.08, 0.15], off: g => Math.abs(g.guess - g.actual) },
+  nations: { limits: [0.10, 0.20, 0.35], off: g => Math.abs(g.guess - g.actual) / g.actual },
+  boycott: { limits: [0.08, 0.18, 0.30], off: g => Math.abs(g.guess - g.actual) / g.actual },
+  age:     { limits: [0.75, 1.5, 3.0],   off: g => Math.abs(g.guess - g.actual) },  // years
+};
+const TIER_NAMES = ["gold", "silver", "bronze"];
+const TIER_TEXT = {
+  gold:   ["Gold medal", "spot on"],
+  silver: ["Silver medal", "close"],
+  bronze: ["Bronze medal", "in the ballpark"],
+  none:   ["No medal", "way off"],
+};
+
 function tier(g) {
   if (!g || g.guess == null) return null;
-  const off = Math.abs(g.guess - g.actual) / g.actual;
-  return off <= 0.15 ? "gold" : off <= 0.35 ? "silver" : null;
+  const { limits, off } = TIERS[g.key];
+  const d = off(g);
+  return TIER_NAMES[limits.findIndex(l => d <= l)] ?? "none";
 }
 function verdict(g) {
   const t = tier(g), dir = g.guess < g.actual ? "too low" : "too high";
-  if (t === "gold") return '<span class="medal gold" aria-hidden="true"></span><span class="hit">close</span>';
-  if (t === "silver") return `<span class="medal silver" aria-hidden="true"></span><span class="near">near, ${dir}</span>`;
-  return `<span class="miss">${dir}</span>`;
+  if (t === "gold") return '<span class="medal gold" aria-hidden="true"></span><span class="hit">spot on</span>';
+  if (t === "none") return `<span class="miss">no medal, ${dir}</span>`;
+  return `<span class="medal ${t}" aria-hidden="true"></span><span class="near">${TIER_TEXT[t][1]}, ${dir}</span>`;
 }
 
-// Called after every reveal: mark the card answered and celebrate a medal-worthy guess.
+// Called after every reveal: mark the card answered, show the guess's medal, and celebrate a podium finish.
 function afterReveal(cardId, g) {
   d3.select(cardId).classed("done", true);
   const t = tier(g);
-  if (t && typeof celebrate === "function") celebrate(document.querySelector(`${cardId} .result`), t);
+  if (!t) return;  // skipped
+  const result = document.querySelector(`${cardId} .result`);
+  const [title, sub] = TIER_TEXT[t];
+  result.insertAdjacentHTML("afterbegin", `<span class="grade grade-${t}"><b>${title}</b> · ${sub}</span> `);
+  if (t !== "none" && typeof celebrate === "function") celebrate(result, t);
 }
 
 // ---------------- Guess 1. Draw the women's share line ----------------
@@ -145,14 +171,14 @@ function drawItChart(games) {
     const notes = [knownNote, { key: "t76", X: 1976, Y: truth.find(d => d.Year === 1976).v, dx: -14, dy: -46, anchor: "end",
       lines: ["Montreal 1976", "only 1 in 5"] }];
     if (skipped) {
-      GUESSES.women = { guess: null, actual };
+      GUESSES.women = { key: "women", guess: null, actual };
       notes.push({ key: "real", X: 2016, Y: actual, dx: -14, dy: -40, anchor: "end", lines: ["Rio 2016", `${fmtPct(actual)} women`] });
     } else {
       gapArea.datum(truth.map((d, i) => ({ Year: d.Year, a: d.v, b: guess[i].v })))
         .attr("d", d3.area().x(d => f.x(d.Year)).y0(d => f.y(d.a)).y1(d => f.y(d.b)))
         .attr("opacity", 0).transition().delay(1200).duration(500).attr("opacity", 1);
       const mine = guess.at(-1).v, up = mine > actual;
-      GUESSES.women = { guess: mine, actual };
+      GUESSES.women = { key: "women", guess: mine, actual };
       notes.push(
         { key: "real", X: 2016, Y: actual, dx: -14, dy: up ? 46 : -40, anchor: "end", lines: ["Rio 2016", `${fmtPct(actual)} women`] },
         { key: "you", X: 2016, Y: mine, dx: -14, dy: up ? -34 : 46, anchor: "end", lines: ["Your guess", fmtPct(mine)] });
@@ -215,7 +241,7 @@ function medalGuess(games) {
     }
     caption.text(`Gold: the ${actual} countries that won at least one medal. Grey: the ${total - actual} that won nothing.` +
       (n != null && n !== actual ? " Outlined: where your guess was off." : ""));
-    GUESSES.nations = { guess: n, actual, total };
+    GUESSES.nations = { key: "nations", guess: n, actual, total };
     const top = fmtPct(rio.top10Share);
     d3.select("#unit-result").attr("hidden", null).html(
       (n == null ? "" : `You guessed <b>${n}</b>. The answer is <b>${actual}</b>. `) +
@@ -280,7 +306,7 @@ function boycottQuiz(medals) {
     if (skipped) bars[1].label = "Your guess (skipped)", bars[1].v = 0;
     bars[2].v = actual;
     render(900);
-    GUESSES.boycott = { guess: n, actual };
+    GUESSES.boycott = { key: "boycott", guess: n, actual };
     const pct = d3.format("+.0%");
     d3.select("#boycott-result").attr("hidden", null).html(
       (n == null ? "" : `You guessed <b>${n}</b>. `) +

@@ -70,7 +70,7 @@ function topbar() {
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
   const links = new Map([...bar.querySelectorAll("[data-sec]")].map(a => [a.dataset.sec, a]));
-  const chapterOf = { growth: "growth", spread: "spread", medals: "spread", bodies: "bodies", takeaways: "takeaways" };
+  const chapterOf = { growth: "growth", spread: "spread", medals: "spread", bodies: "bodies", ages: "ages", takeaways: "takeaways" };
   const io = new IntersectionObserver(entries => entries.forEach(e => {
     if (!e.isIntersecting) return;
     links.forEach(a => a.classList.remove("on"));
@@ -98,7 +98,7 @@ function chartDrawOn() {
     io.unobserve(e.target);
     drawOn(e.target);
   }), { threshold: 0.35 });
-  ["#growth-chart", "#spread-chart", "#medal-chart"].forEach(s => { const n = document.querySelector(s); if (n) io.observe(n); });
+  ["#growth-chart", "#spread-chart", "#medal-chart", "#age-chart"].forEach(s => { const n = document.querySelector(s); if (n) io.observe(n); });
 }
 
 function drawOn(el) {
@@ -135,10 +135,12 @@ function celebrate(anchor, tier) {
   const ctx = canvas.getContext("2d");
   ctx.scale(dpr, dpr);
   const box = anchor.getBoundingClientRect();
-  const colors = tier === "gold"
-    ? ["#c9a227", "#f2d25c", "#fff0b3", "#d9822b", "#0b6fbf"]
-    : ["#b8b8c2", "#e4e4ec", "#8f8f9c", "#0b6fbf"];
-  const N = tier === "gold" ? 150 : 70;
+  const colors = {
+    gold: ["#c9a227", "#f2d25c", "#fff0b3", "#d9822b", "#0b6fbf"],
+    silver: ["#b8b8c2", "#e4e4ec", "#8f8f9c", "#0b6fbf"],
+    bronze: ["#a5672f", "#d99a62", "#ffd9b8", "#0b6fbf"],
+  }[tier];
+  const N = { gold: 150, silver: 80, bronze: 40 }[tier];
   const bits = d3.range(N).map(() => {
     const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.9, v = 7 + Math.random() * 9;
     return { x: box.left + 28, y: box.top + 16, vx: Math.cos(a) * v, vy: Math.sin(a) * v,

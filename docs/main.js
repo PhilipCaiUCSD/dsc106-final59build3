@@ -1,5 +1,5 @@
 // Visualizing Historic Olympic Trends (D3 v7)
-// Part 1: who goes to the Games. Part 2: how widely the medals spread, and who wins them.
+// Part 1: how widely the medals spread, and who wins them. Part 2: who goes to the Games.
 // Part 3: body types by sport.
 
 const SEASON_COLOR = { Summer: "#d9822b", Winter: "#2b7bb9" };
@@ -136,7 +136,7 @@ Promise.all([d3.json("data/games.json"), d3.json("data/medals.json"), d3.json("d
     d3.selectAll(".chart").append("p").attr("class", "note").text("The data failed to load. Try reloading the page.");
   });
 
-// ---------------- Part 1. Who goes to the Games ----------------
+// ---------------- Part 2. Who goes to the Games ----------------
 // Notes are placed on Summer Games (offsets in px from the point).
 const GROWTH_NOTES = {
   athletes: [
@@ -214,7 +214,7 @@ function growthChart(games) {
   update();
 }
 
-// ---------------- Part 2a. How widely the medals spread ----------------
+// ---------------- Part 1a. How widely the medals spread ----------------
 function spreadChart(games) {
   const f = frame("#spread-chart", { h: 330 });
   const state = { measure: "nations", season: "Summer" };
@@ -286,7 +286,7 @@ function spreadChart(games) {
   update();
 }
 
-// ---------------- Part 2b. Who wins the medals ----------------
+// ---------------- Part 1b. Who wins the medals ----------------
 const MEDAL_EVENTS = {
   Summer: [
     { year: 1980, label: "1980: US-led boycott" },

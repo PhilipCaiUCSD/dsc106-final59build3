@@ -7,17 +7,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261130g">
-  <link rel="stylesheet" href="decor.css?v=20261130g">
+  <link rel="stylesheet" href="style.css?v=20261201e">
+  <link rel="stylesheet" href="decor.css?v=20261201e">
 </head>
 <body>
   <nav class="topbar" id="topbar" aria-label="Chapters">
     <div class="topbar-inner">
       <a class="tb-title" href="#top">120 Years of the Olympics</a>
-      <a href="#growth" data-sec="growth"><b>1</b> Participation</a>
-      <a href="#spread" data-sec="spread"><b>2</b> Medals</a>
+      <a href="#spread" data-sec="spread"><b>1</b> Medals</a>
+      <a href="#growth" data-sec="growth"><b>2</b> Participation</a>
       <a href="#bodies" data-sec="bodies"><b>3</b> Body types</a>
-      <a href="#takeaways" data-sec="takeaways"><b>4</b> Takeaways</a>
+      <a href="#ages" data-sec="ages"><b>4</b> Ages</a>
+      <a href="#takeaways" data-sec="takeaways"><b>5</b> Takeaways</a>
     </div>
     <div class="progress"><i id="progress"></i></div>
   </nav>
@@ -31,12 +32,13 @@
         <p class="lede">In 1896, 176 athletes from 12 countries went to Athens, and none of them were women.
           By Rio 2016 there were 11,179 athletes from 207 countries.
           The Games opened up to the whole world. <b>Did the medals follow?</b></p>
-        <p class="lede-sub">Before each chart you'll make a guess, then see the real answer. Your guesses are scored at the end.</p>
+        <p class="lede-sub">Before each chart you'll make a guess, then see the real answer. Each guess earns a gold, silver or bronze medal, or none if it is way off. Your haul is tallied at the end.</p>
         <nav class="toc" aria-label="Sections">
-          <a href="#growth"><b>1</b> Participation</a>
-          <a href="#spread"><b>2</b> Medals</a>
+          <a href="#spread"><b>1</b> Medals</a>
+          <a href="#growth"><b>2</b> Participation</a>
           <a href="#bodies"><b>3</b> Body types</a>
-          <a href="#takeaways"><b>4</b> Takeaways</a>
+          <a href="#ages"><b>4</b> Ages</a>
+          <a href="#takeaways"><b>5</b> Takeaways</a>
         </nav>
       </div>
 
@@ -48,64 +50,27 @@
               <span class="fact"><b>176</b> athletes · <b>12</b> countries</span></p>
           </div>
           <div class="pane now">
-            <img src="img/web/rio-2016.jpg" alt="Colour photo of fireworks over the packed Maracanã stadium at the Rio 2016 opening ceremony">
-            <p class="cap"><span class="yr">2016</span><span class="place">Rio de Janeiro · Maracanã</span>
-              <span class="fact"><b>11,179</b> athletes · <b>207</b> countries</span></p>
+            <img src="img/web/athens-today.jpg" alt="Colour photo of the empty marble Panathenaic Stadium in Athens at dusk, seen from the curved end">
+            <p class="cap"><span class="yr">Today</span><span class="place">Athens · Panathenaic Stadium</span>
+              <span class="fact">The same stadium. Rio 2016 needed room for <b>11,179</b> athletes from <b>207</b> countries.</span></p>
           </div>
-          <div class="divider" tabindex="0" role="slider" aria-label="Compare the 1896 and 2016 stadiums" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <div class="divider" tabindex="0" role="slider" aria-label="Compare the Panathenaic Stadium in 1896 and today" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
             <span class="knob" aria-hidden="true">&#x2039; &#x203A;</span>
           </div>
           <p class="compare-hint" id="compare-hint">Drag to compare</p>
         </div>
-        <figcaption class="credit">Left: Hulton Archive/Getty Images, via NBC Chicago. Right: Los Angeles Times.</figcaption>
+        <figcaption class="credit">Left: Hulton Archive/Getty Images, via NBC Chicago. Right: Greece Is (greece-is.com).</figcaption>
       </figure>
     </div>
-    <a class="scroll-cue" href="#growth" aria-label="Start reading"><span>Start</span><i></i></a>
+    <a class="scroll-cue" href="#spread" aria-label="Start reading"><span>Start</span><i></i></a>
   </header>
 
   <main>
-    <section class="viz" id="growth" data-num="01">
-      <p class="part">Part 1 · And the world showed up</p>
-      <h2>Who goes to the Games</h2>
-      <div class="guess" id="drawit">
-        <p class="q"><span class="qnum">Guess 1 of 3</span>
-          By 1936, women were still only 8% of Summer Olympians. <b>Draw how you think that share changed up to Rio 2016.</b></p>
-        <div class="chart" id="drawit-chart"></div>
-        <div class="guess-actions">
-          <button id="drawit-reveal" class="primary" disabled>Show me the real line</button>
-          <button id="drawit-skip" class="link">Skip</button>
-          <span id="drawit-status" class="note"></span>
-        </div>
-        <p class="result" id="drawit-result" hidden></p>
-      </div>
-      <figure class="inline-photo">
-        <img src="img/web/louis-marathon-1896.jpg" alt="Drawing of Spyridon Louis entering the Panathenaic Stadium to a cheering crowd, 1896" loading="lazy">
-        <figcaption>Athens, 1896: Spyridon Louis of Greece enters the stadium to win the first Olympic marathon.
-          <span>Illustration, 1897. Public domain, via Wikimedia Commons.</span></figcaption>
-      </figure>
-      <p class="story">The early Olympics were a small meet for Europe and the United States. Almost every Games since
-        has brought more countries and more women, and the dips are not random: they are wars, the cost of travel,
-        and boycotts. Switch the measure to see each one.</p>
-      <p class="note">Each point is one Games. Hover for details.</p>
-      <div class="controls">
-        <div class="seg" role="group" aria-label="Measure">
-          <button data-m="athletes" class="on">Athletes</button>
-          <button data-m="womenShare">Women's share</button>
-          <button data-m="countries">Countries</button>
-        </div>
-        <div class="seg" role="group" aria-label="Season">
-          <label><input type="checkbox" data-season="Summer" checked> Summer</label>
-          <label><input type="checkbox" data-season="Winter" checked> Winter</label>
-        </div>
-      </div>
-      <div class="chart" id="growth-chart"></div>
-    </section>
-
-    <section class="viz" id="spread" data-num="02">
-      <p class="part">Part 2 · But the medals did not follow</p>
+    <section class="viz" id="spread" data-num="01">
+      <p class="part">Part 1 · The medals did not follow</p>
       <h2>Who goes home with a medal?</h2>
       <div class="guess" id="unitguess">
-        <p class="q"><span class="qnum">Guess 2 of 3</span>
+        <p class="q"><span class="qnum">Guess 1 of 3</span>
           207 countries sent athletes to Rio 2016, and 973 medals were handed out. <b>How many of those countries won at least one?</b></p>
         <div class="slider-row">
           <input type="range" id="unit-slider" min="0" max="207" value="104" aria-label="Countries that won a medal">
@@ -141,7 +106,7 @@
     <section class="viz" id="medals">
       <h2>Who wins the medals</h2>
       <div class="guess" id="boycott">
-        <p class="q"><span class="qnum">Guess 3 of 3</span>
+        <p class="q"><span class="qnum">Guess 2 of 3</span>
           The Soviet Union won 125 medals at Montreal 1976. In 1980 the United States led a boycott of the Moscow Games.
           <b>How many medals do you think the Soviets won with the Americans gone?</b></p>
         <div class="slider-row">
@@ -155,6 +120,11 @@
         </div>
         <p class="result" id="boycott-result" hidden></p>
       </div>
+      <figure class="inline-photo">
+        <img src="img/web/moscow-1980.jpg" alt="Wide view of the Lenin Stadium in Moscow during the 1980 opening ceremony, with a card display of the mascot Misha in the stands" loading="lazy">
+        <figcaption>Moscow, 1980: the opening ceremony at the Lenin Stadium, with more than 60 countries staying away.
+          <span>Vladimir Rodionov / RIA Novosti archive, CC BY-SA 3.0, via Wikimedia Commons.</span></figcaption>
+      </figure>
       <p class="story">Raw medal counts are unfair across a century: Rio handed out more than twice as many medals as
         Antwerp did in 1920. <b>Share of all medals</b> compares countries on equal terms, and <b>Change since…</b>
         measures every country against the same Games. Start with a story, or build your own.</p>
@@ -196,6 +166,48 @@
         <button type="button" id="medal-storyview" class="link" hidden>Back to the story's view</button></p>
       <div class="chart" id="medal-chart"></div>
       <p class="story-caption" id="medal-caption"></p>
+    </section>
+
+    <section class="viz" id="growth" data-num="02">
+      <p class="part">Part 2 · Even as the world showed up</p>
+      <h2>Who goes to the Games</h2>
+      <div class="guess" id="drawit">
+        <p class="q"><span class="qnum">Guess 3 of 3</span>
+          By 1936, women were still only 8% of Summer Olympians. <b>Draw how you think that share changed up to Rio 2016.</b></p>
+        <div class="chart" id="drawit-chart"></div>
+        <div class="guess-actions">
+          <button id="drawit-reveal" class="primary" disabled>Show me the real line</button>
+          <button id="drawit-skip" class="link">Skip</button>
+          <span id="drawit-status" class="note"></span>
+        </div>
+        <p class="result" id="drawit-result" hidden></p>
+      </div>
+      <figure class="inline-photo portrait">
+        <img src="img/web/cooper-1900.jpg" alt="Portrait of Charlotte Cooper in a long white dress, holding a tennis racket" loading="lazy">
+        <figcaption>Charlotte Cooper of Great Britain won the tennis singles at Paris 1900, the first woman to win an
+          individual Olympic title. <span>Photo, early 1900s. Public domain, via Wikimedia Commons.</span></figcaption>
+      </figure>
+      <figure class="inline-photo">
+        <img src="img/web/louis-marathon-1896.jpg" alt="Drawing of Spyridon Louis entering the Panathenaic Stadium to a cheering crowd, 1896" loading="lazy">
+        <figcaption>Athens, 1896: Spyridon Louis of Greece enters the stadium to win the first Olympic marathon.
+          <span>Illustration, 1897. Public domain, via Wikimedia Commons.</span></figcaption>
+      </figure>
+      <p class="story">The medal table barely opened up, but the field around it changed completely. The early Olympics were a small meet for Europe and the United States. Almost every Games since
+        has brought more countries and more women, and the dips are not random: they are wars, the cost of travel,
+        and boycotts. Switch the measure to see each one.</p>
+      <p class="note">Each point is one Games. Hover for details.</p>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Measure">
+          <button data-m="athletes" class="on">Athletes</button>
+          <button data-m="womenShare">Women's share</button>
+          <button data-m="countries">Countries</button>
+        </div>
+        <div class="seg" role="group" aria-label="Season">
+          <label><input type="checkbox" data-season="Summer" checked> Summer</label>
+          <label><input type="checkbox" data-season="Winter" checked> Winter</label>
+        </div>
+      </div>
+      <div class="chart" id="growth-chart"></div>
     </section>
 
     <section class="viz" id="bodies" data-num="03">
@@ -250,7 +262,52 @@
       </div>
     </section>
 
-    <section class="viz" id="takeaways" data-num="04">
+    <section class="viz" id="ages" data-num="04">
+      <p class="part">Part 4 · Experimental · And the careers got longer</p>
+      <h2>How old is an Olympian?</h2>
+      <p class="story">For most of the 20th century the Games got younger. The average Summer Olympian was almost 28 in
+        1920 and under 24&frac12; by 1980. Then the trend turned: once professionals were let in from 1988, athletes could
+        make a living from sport and stay in it longer. By Rio the average was back above 26. Nowhere did the swing go
+        further than in one sport.</p>
+      <div class="guess" id="ageguess">
+        <p class="q"><span class="qnum">Bonus guess</span>
+          In 1964 the average Olympic woman gymnast was nearly 22. <b>How old do you think she was at Moscow 1980?</b></p>
+        <div class="slider-row">
+          <input type="range" id="age-slider" min="12" max="30" step="0.5" value="22" aria-label="Average age of a woman gymnast in 1980">
+          <output id="age-out"></output>
+        </div>
+        <div class="chart" id="age-chart"></div>
+        <div class="guess-actions">
+          <button id="age-reveal" class="primary">Lock in my guess</button>
+          <button id="age-skip" class="link">Skip</button>
+        </div>
+        <p class="result" id="age-result" hidden></p>
+      </div>
+      <p class="gate-msg" id="age-gate-msg">Make your guess to explore every sport.</p>
+      <div class="gate locked" id="age-gate">
+        <p class="note">Grey is every athlete at that season's Games; purple is the sport you pick. Hover for details.</p>
+        <div class="controls">
+          <span class="label">Try:</span>
+          <div class="seg" role="group" aria-label="Age stories">
+            <button data-ap="Gymnastics|F">Gymnastics, women</button>
+            <button data-ap="Swimming|F">Swimming, women</button>
+            <button data-ap="Figure Skating|F">Figure skating, women</button>
+            <button data-ap="Tennis|F">Tennis, women</button>
+            <button data-ap="Equestrianism|M">Equestrian, men</button>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Sex">
+            <button data-asex="F">Women</button>
+            <button data-asex="M">Men</button>
+          </div>
+          <select id="age-sport" aria-label="Sport"></select>
+        </div>
+        <p class="readout" id="age-readout"></p>
+      </div>
+    </section>
+
+    <section class="viz" id="takeaways" data-num="05">
       <figure class="finale-photo" aria-hidden="false">
         <img src="img/web/rio-fireworks.jpg" alt="Fireworks over the Maracanã stadium, Rio 2016 opening ceremony" loading="lazy">
         <figcaption>Rio 2016 opening ceremony. Photo: Olympics.com.</figcaption>
@@ -279,14 +336,16 @@
         <p id="score-fit"></p>
       </div>
       <ol class="takeaways">
-        <li><b>The Games opened up.</b> They went from 12 countries and no women in 1896 to 207 countries and 45% women in 2016.</li>
-        <li><b>The medals opened up much less.</b> In Rio, 121 of 207 countries went home with nothing, and the top ten
+        <li><b>The medals stayed with a few.</b> In Rio, 121 of 207 countries went home with nothing, and the top ten
           took 53% of the medals. Until 1988 the top ten never took less than 70%.</li>
         <li><b>Politics moves the medal table.</b> With the US away in 1980, the Soviet Union won 195 medals. With the
           Soviets away in 1984, the US won 173. No country has won that many at one Games since.</li>
+        <li><b>Meanwhile, the Games opened up.</b> They went from 12 countries and no women in 1896 to 207 countries and 45% women in 2016.</li>
         <li><b>Winning now takes a specialist.</b> As the field grew, sports pulled apart by body type. Basketball and
           volleyball players grew 13 to 18 cm taller, while women gymnasts went from about 160 cm in the 1950s to
           152 to 155 cm since 1980.</li>
+        <li><b>Careers got longer.</b> Olympians got younger until 1980, then older: women gymnasts averaged 16.3 in
+          1980 and 20.3 in Rio, and the average Summer Olympian went from 24.5 to 26.4.</li>
       </ol>
     </section>
 
@@ -303,14 +362,16 @@
     Data: <a href="https://www.kaggle.com/datasets/heesoo37/120-years-of-olympic-history-athletes-and-results">120 years of Olympic history: athletes and results</a> (Kaggle, scraped from sports-reference.com).
     The 1906 Intercalated Games are excluded because the IOC does not recognise them.
     Countries that no longer exist (the Soviet Union, East and West Germany, the 1992 Unified Team) keep their own lines.
+    Ages exclude the 1912-1948 art competitions, whose entrants were often in their 60s and 70s.
     Heights and weights are sparse before 1960, so the scatter plot starts in 1960 and the height trends only show Games with at least 10 measured athletes.
   </p></footer>
 
   <div id="tooltip" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-  <script src="decor.js?v=20261130g"></script>
-  <script src="guess.js?v=20261130g"></script>
-  <script src="main.js?v=20261130g"></script>
+  <script src="decor.js?v=20261201e"></script>
+  <script src="guess.js?v=20261201e"></script>
+  <script src="main.js?v=20261201e"></script>
+  <script src="ages.js?v=20261201e"></script>
 </body>
 </html>

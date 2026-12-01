@@ -133,6 +133,13 @@ footer a { color: #c3d0e3; }
 @keyframes pop { from { transform: scale(0) rotate(-120deg); } to { transform: none; } }
 .haul { font-size: 15px; margin: 12px 0 4px; }
 .near { color: #6b6b70; font-weight: 700; }
+.grade { display: inline-block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; padding: 2px 9px; border-radius: 999px; margin-right: 4px; vertical-align: 1px; }
+.grade-gold { background: #fbefc2; color: #7a5c08; }
+.grade-silver { background: #ececf1; color: #4d4d58; }
+.grade-bronze { background: #f6e0cc; color: #7a4318; }
+.grade-none { background: #f3f3f5; color: #8a8a92; }
+.age-guess { fill: #fff; stroke: #1d1d1f; stroke-width: 2; stroke-dasharray: 3 2; }
+#ages .readout { margin-top: 6px; }
 .confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 30; }
 .you path.pop { transform-box: fill-box; transform-origin: center; animation: pop .6s cubic-bezier(.2,1.6,.4,1); }
 
@@ -174,8 +181,10 @@ button.primary:hover:not(:disabled) { transform: translateY(-1px); background: #
 .inline-photo img { width: 100%; display: block; border-radius: 8px; box-shadow: 0 8px 24px rgba(16,24,40,.18); filter: sepia(.12); }
 .inline-photo figcaption { font-size: 13px; color: #46464b; margin-top: 8px; line-height: 1.4; }
 .inline-photo figcaption span { display: block; color: var(--muted); font-size: 11.5px; margin-top: 3px; }
-#growth .controls { clear: both; }
-@media (max-width: 760px) { .inline-photo { float: none; width: 100%; margin: 6px 0 16px; } }
+#growth .controls, #medals .controls { clear: both; }
+.inline-photo.portrait { width: 200px; }
+@media (max-width: 760px) { .inline-photo, .inline-photo.portrait { float: none; width: 100%; margin: 6px 0 16px; }
+  .inline-photo.portrait img { width: 60%; margin: 0 auto; } }
 
 .finale-photo { position: relative; margin: -56px 0 34px; height: 340px; box-shadow: 0 0 0 100vmax transparent; }
 .finale-photo img { position: absolute; top: 0; height: 100%; left: 50%; width: 100vw; transform: translateX(-50%); object-fit: cover; object-position: 50% 32%; }

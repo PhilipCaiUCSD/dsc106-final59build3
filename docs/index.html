@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261201f">
-  <link rel="stylesheet" href="decor.css?v=20261201f">
+  <link rel="stylesheet" href="style.css?v=20261201g">
+  <link rel="stylesheet" href="decor.css?v=20261201g">
 </head>
 <body>
   <nav class="topbar" id="topbar" aria-label="Chapters">
@@ -50,16 +50,16 @@
               <span class="fact"><b>176</b> athletes · <b>12</b> countries</span></p>
           </div>
           <div class="pane now">
-            <img src="img/web/athens-today.jpg" alt="Colour photo of the empty marble Panathenaic Stadium in Athens today, seen from high in the curved end, with a dark running track around the field">
-            <p class="cap"><span class="yr">Today</span><span class="place">Athens · Panathenaic Stadium</span>
-              <span class="fact">The same stadium. Rio 2016 needed room for <b>11,179</b> athletes from <b>207</b> countries.</span></p>
+            <img src="img/web/rio-2016.jpg" alt="Colour photo of fireworks over the packed Maracanã stadium at the Rio 2016 opening ceremony">
+            <p class="cap"><span class="yr">2016</span><span class="place">Rio de Janeiro · Maracanã</span>
+              <span class="fact"><b>11,179</b> athletes · <b>207</b> countries</span></p>
           </div>
-          <div class="divider" tabindex="0" role="slider" aria-label="Compare the Panathenaic Stadium in 1896 and today" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <div class="divider" tabindex="0" role="slider" aria-label="Compare the 1896 and 2016 stadiums" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
             <span class="knob" aria-hidden="true">&#x2039; &#x203A;</span>
           </div>
           <p class="compare-hint" id="compare-hint">Drag to compare</p>
         </div>
-        <figcaption class="credit">Left: Hulton Archive/Getty Images, via NBC Chicago. Right: George E. Koronaios, <a href="https://commons.wikimedia.org/wiki/File:Inside_the_Panathenaic_Stadium_(Kallimarmaro).jpg">CC BY-SA 4.0</a>, via Wikimedia Commons (cropped).</figcaption>
+        <figcaption class="credit">Left: Hulton Archive/Getty Images, via NBC Chicago. Right: Los Angeles Times.</figcaption>
       </figure>
     </div>
     <a class="scroll-cue" href="#spread" aria-label="Start reading"><span>Start</span><i></i></a>
@@ -267,44 +267,31 @@
       <h2>How old is an Olympian?</h2>
       <p class="story">For most of the 20th century the Games got younger. The average Summer Olympian was almost 28 in
         1920 and under 24&frac12; by 1980. Then the trend turned: once professionals were let in from 1988, athletes could
-        make a living from sport and stay in it longer. By Rio the average was back above 26. Nowhere did the swing go
-        further than in one sport.</p>
-      <div class="guess" id="ageguess">
-        <p class="q"><span class="qnum">Bonus guess</span>
-          In 1964 the average Olympic woman gymnast was nearly 22. <b>How old do you think she was at Moscow 1980?</b></p>
-        <div class="slider-row">
-          <input type="range" id="age-slider" min="12" max="30" step="0.5" value="22" aria-label="Average age of a woman gymnast in 1980">
-          <output id="age-out"></output>
+        make a living from sport and stay in it longer. By Rio the average was back above 26. Some sports swung much
+        further: women gymnasts averaged just 16 in 1980, while archers went from their late 30s to their mid 20s.</p>
+      <p class="note">Each line is the average age of the athletes at that Games. The dashed lines are every Summer and
+        every Winter Olympian; add sports to compare against them. Hover a point for details.</p>
+      <div class="controls">
+        <span class="label">Try:</span>
+        <div class="seg" role="group" aria-label="Example sports">
+          <button data-ap="Gymnastics|F">Gymnastics, women</button>
+          <button data-ap="Figure Skating|M">Figure skating, men</button>
+          <button data-ap="Tennis|F">Tennis, women</button>
+          <button data-ap="Archery|M">Archery, men</button>
+          <button data-ap="Basketball|M">Basketball, men</button>
         </div>
-        <div class="chart" id="age-chart"></div>
-        <div class="guess-actions">
-          <button id="age-reveal" class="primary">Lock in my guess</button>
-          <button id="age-skip" class="link">Skip</button>
-        </div>
-        <p class="result" id="age-result" hidden></p>
       </div>
-      <p class="gate-msg" id="age-gate-msg">Make your guess to explore every sport.</p>
-      <div class="gate locked" id="age-gate">
-        <p class="note">Grey is every athlete at that season's Games; purple is the sport you pick. Hover for details.</p>
-        <div class="controls">
-          <span class="label">Try:</span>
-          <div class="seg" role="group" aria-label="Age stories">
-            <button data-ap="Gymnastics|F">Gymnastics, women</button>
-            <button data-ap="Swimming|F">Swimming, women</button>
-            <button data-ap="Figure Skating|F">Figure skating, women</button>
-            <button data-ap="Tennis|F">Tennis, women</button>
-            <button data-ap="Equestrianism|M">Equestrian, men</button>
-          </div>
-        </div>
-        <div class="controls">
-          <div class="seg" role="group" aria-label="Sex">
-            <button data-asex="F">Women</button>
-            <button data-asex="M">Men</button>
-          </div>
-          <select id="age-sport" aria-label="Sport"></select>
-        </div>
-        <p class="readout" id="age-readout"></p>
+      <div class="controls">
+        <form id="add-sport">
+          <input id="sport-input" list="sport-list" placeholder="Add a sport…" aria-label="Sport" autocomplete="off">
+          <datalist id="sport-list"></datalist>
+          <button type="submit">Add</button>
+        </form>
+        <div id="age-chips" class="chips"></div>
+        <button type="button" id="age-clear" class="link" hidden>Clear sports</button>
       </div>
+      <div class="chart" id="age-chart"></div>
+      <p class="readout" id="age-readout"></p>
     </section>
 
     <section class="viz" id="takeaways" data-num="05">
@@ -369,9 +356,9 @@
   <div id="tooltip" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-  <script src="decor.js?v=20261201f"></script>
-  <script src="guess.js?v=20261201f"></script>
-  <script src="main.js?v=20261201f"></script>
-  <script src="ages.js?v=20261201f"></script>
+  <script src="decor.js?v=20261201g"></script>
+  <script src="guess.js?v=20261201g"></script>
+  <script src="main.js?v=20261201g"></script>
+  <script src="ages.js?v=20261201g"></script>
 </body>
 </html>

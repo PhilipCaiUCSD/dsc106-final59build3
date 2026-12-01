@@ -17,14 +17,14 @@ h3 { font-size: 17px; margin: 18px 0 4px; }
 .seg { display: flex; gap: 4px; align-items: center; }
 .seg label { font-size: 14px; display: flex; gap: 4px; align-items: center; margin-right: 6px; cursor: pointer; }
 button, input { font: inherit; font-size: 14px; }
-.seg button, #add-country button {
+.seg button, #add-country button, #add-sport button {
   padding: 5px 11px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); cursor: pointer;
 }
-.seg button.on, #add-country button { background: var(--ink); border-color: var(--ink); color: #fff; }
-#add-country { display: flex; gap: 6px; }
-#country-input { padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; width: 200px; }
+.seg button.on, #add-country button, #add-sport button { background: var(--ink); border-color: var(--ink); color: #fff; }
+#add-country, #add-sport { display: flex; gap: 6px; }
+#country-input, #sport-input { padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; width: 200px; }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-#chips { display: flex; flex-wrap: wrap; gap: 6px; }
+#chips, .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 13px; cursor: pointer; }
 .chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .chip::after { content: "×"; color: var(--muted); }

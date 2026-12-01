@@ -11,9 +11,6 @@ function renderScore() {
     ["Soviet medals at Moscow 1980", GUESSES.boycott, d => fmtInt(d.guess), d => fmtInt(d.actual)],
     ["Share of Rio 2016 athletes who were women", GUESSES.women, d => fmtPct(d.guess), d => fmtPct(d.actual)],
   ];
-  // Experimental Part 4 adds a bonus row only when its section is on the page.
-  if (document.getElementById("ages"))
-    rows.push(["Bonus: average age of a woman gymnast, 1980", GUESSES.age, d => d3.format(".1f")(d.guess), d => d3.format(".1f")(d.actual)]);
   const tbody = d3.select("#scorecard tbody");
   tbody.selectAll("tr").data(rows).join("tr").html(([label, g, you, real]) => `
     <td>${label}</td>
@@ -43,7 +40,6 @@ const TIERS = {
   women:   { limits: [0.04, 0.08, 0.15], off: g => Math.abs(g.guess - g.actual) },
   nations: { limits: [0.10, 0.20, 0.35], off: g => Math.abs(g.guess - g.actual) / g.actual },
   boycott: { limits: [0.08, 0.18, 0.30], off: g => Math.abs(g.guess - g.actual) / g.actual },
-  age:     { limits: [0.75, 1.5, 3.0],   off: g => Math.abs(g.guess - g.actual) },  // years
 };
 const TIER_NAMES = ["gold", "silver", "bronze"];
 const TIER_TEXT = {

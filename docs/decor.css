@@ -139,8 +139,9 @@ footer a { color: #c3d0e3; }
 .grade-silver { background: #ececf1; color: #4d4d58; }
 .grade-bronze { background: #f6e0cc; color: #7a4318; }
 .grade-none { background: #f3f3f5; color: #8a8a92; }
-.age-guess { fill: #fff; stroke: #1d1d1f; stroke-width: 2; stroke-dasharray: 3 2; }
 #ages .readout { margin-top: 6px; }
+#ages .seg { flex-wrap: wrap; }
+#ages .seg button { white-space: nowrap; }
 .confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 30; }
 .you path.pop { transform-box: fill-box; transform-origin: center; animation: pop .6s cubic-bezier(.2,1.6,.4,1); }
 
